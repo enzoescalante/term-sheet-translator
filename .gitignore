@@ -4,6 +4,4 @@ test-results/
 playwright-report/
 checks/grid.json
 __pycache__/
-.superpowers/
-.worktrees/
 .DS_Store

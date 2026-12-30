@@ -1,0 +1,337 @@
+/* Layout for Home and About only. Colors, sizes and components come from ui/tokens.css. */
+
+/* Home */
+
+.home .frame-body {
+  gap: 40px;
+}
+
+.home-options {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.home-options label {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-options label:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.home-options label:last-child {
+  margin-left: -1px;
+  border-radius: 0 4px 4px 0;
+}
+
+.home-options label:hover {
+  background: var(--page);
+}
+
+/* Fills its label, so it is a full-size target. */
+.home-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* A ring for each choice, filled for the chosen one, as on the choices in the sandbox. */
+.home-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+:checked + .home-dot {
+  border-width: 5px;
+}
+
+.home-options label:has(:checked) {
+  z-index: 1;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home-options label:has(:focus-visible) {
+  z-index: 2;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+@media (forced-colors: active) {
+  .home-options label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* The words over the gap go away with the loss. Their room stays, so the bar does not move. */
+.home [role='status'] + .payout-scale {
+  margin-top: calc(1.5 * var(--text-small) + 16px);
+}
+
+/* Where the longer label takes two lines, the shorter one gets the same room. */
+@container (max-width: 24rem) {
+  .home .tick-text {
+    min-height: 3em;
+  }
+}
+
+.home-lessons {
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+
+.home-lessons ol {
+  display: grid;
+  gap: 16px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-lessons li a {
+  font-weight: 600;
+}
+
+.home-lessons li p {
+  max-width: 32rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.home-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+
+/*
+ * The button, the phrase and the amount share the first view of a phone.
+ * The amounts hidden here are in lesson 3. The note on sample wording is inside the full clause.
+ */
+@media (max-width: 47.99em) {
+  .home .frame-main {
+    gap: 16px;
+    padding-top: 0;
+  }
+
+  .home .frame-name {
+    min-height: 36px;
+  }
+
+  /* Just close enough for two lines at 360 px. */
+  .home h1 {
+    letter-spacing: -0.025em;
+  }
+
+  .home .main-button {
+    margin-top: 4px;
+  }
+
+
+  .home .frame-panel {
+    padding: 16px;
+  }
+
+  /* The link at the end of the contract panel has room of its own. */
+  .home .frame-paper {
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  .home .clause {
+    gap: 0;
+  }
+
+  /* Still read aloud. The question over the switch, and the holder's name, do the work of a title. */
+  .home .frame-panel > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .home .clause-document,
+  .home .payout-everyone,
+  .home .payout-split,
+  .home .payout-list {
+    display: none;
+  }
+
+  .home .clause-excerpt {
+    /* Five lines, the longer version. Slightly closer letters and a little of the panel's edge
+       keep its last word off a sixth. */
+    min-height: 7em;
+    margin-right: -8px;
+    letter-spacing: -0.01em;
+    font-size: var(--text);
+    line-height: 1.4;
+  }
+
+  .home .frame-takeaway {
+    min-height: 4.2em;
+  }
+
+  .home .frame-action {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 48em) {
+  .home h1 {
+    font-size: var(--text-amount);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .home .frame-intro p {
+    max-width: none;
+    font-size: var(--text-large);
+    text-wrap: balance;
+  }
+
+  .home .frame-takeaway {
+    min-height: 2.8em;
+  }
+
+  .home-lessons ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A little wider than the words around it, so both choices share one row. */
+@media (max-width: 63.99em) {
+  .home-options {
+    margin-inline: -8px;
+  }
+
+  .home-options label {
+    gap: 6px;
+    padding: 8px 6px;
+    font-size: var(--text-small);
+  }
+}
+
+@media (min-width: 64em) {
+  .home-options label {
+    flex-basis: 0;
+  }
+}
+
+/* About */
+
+.about .frame-body {
+  gap: 0;
+}
+
+.about-section {
+  display: grid;
+  gap: 16px 32px;
+  padding: 32px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.about-section > div {
+  display: grid;
+  gap: 16px;
+}
+
+.about-section > div > p {
+  max-width: 32rem;
+}
+
+.about-section h2 {
+  font-size: var(--text-large);
+  line-height: 1.3;
+}
+
+.about-section strong {
+  font-weight: 600;
+}
+
+.about-section ul {
+  list-style: none;
+}
+
+.about-left-out {
+  column-gap: 32px;
+}
+
+.about-left-out li {
+  padding-bottom: 8px;
+  break-inside: avoid;
+}
+
+.about-list {
+  display: grid;
+  gap: 16px;
+  max-width: 32rem;
+}
+
+/* A row for each clause. The link has room around it already, so the row adds little. */
+.about-forms li {
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.about-forms :is(strong, span) {
+  display: block;
+}
+
+.about-forms span {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+
+@media (min-width: 48em) {
+  .about-left-out {
+    columns: 2;
+  }
+
+  .about-forms li {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+
+  .about-forms span {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 64em) {
+  .about-section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}

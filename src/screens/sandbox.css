@@ -1,0 +1,238 @@
+/* Layout for the sandbox only. Colors, sizes and components come from ui/tokens.css. */
+
+/* Sandbox.tsx keeps the control in use in place by itself. Two corrections would add up. */
+.sandbox {
+  overflow-anchor: none;
+}
+
+.sandbox-summary {
+  text-wrap: pretty;
+}
+
+.sandbox-last {
+  font-weight: 500;
+}
+
+.sandbox-plain {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.sandbox-owns {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.sandbox-owns h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.sandbox .frame-money > .sandbox-owns {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+
+.sandbox-owns > h2 {
+  color: var(--ink);
+}
+
+.sandbox-owns > h2 + ul {
+  margin-top: 0;
+}
+
+.sandbox-phrase {
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.sandbox-phrase > mark {
+  display: block;
+  width: fit-content;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--text);
+}
+
+.sandbox-owns ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: 8px 16px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.sandbox-owns li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.sandbox-owns li > span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The reason takes the place of the list, where everyone but the investors has nothing. */
+.sandbox-pinned.is-zero .payout-list {
+  display: none;
+}
+
+.sandbox-pinned > p {
+  margin-top: 8px;
+  font-size: var(--text-small);
+}
+
+.sandbox-terms {
+  margin-bottom: 16px;
+}
+
+/* One under the other, so that each answer fits on one line. */
+.sandbox .choices {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The question about the pool while there is no pool. */
+.sandbox fieldset:disabled .choice {
+  border-color: var(--edge);
+  background: var(--page);
+  box-shadow: none;
+  color: var(--quiet);
+  cursor: default;
+}
+
+.sandbox .clause-excerpt {
+  line-height: 1.5;
+}
+
+/* A phone: tight above the terms, so the first control is in the first view of 360 by 740. */
+@media (max-width: 47.99em) {
+  .sandbox .frame-main {
+    gap: 16px;
+  }
+
+  .sandbox .frame-panel {
+    padding: 16px;
+  }
+
+  .sandbox .frame-money {
+    gap: 8px;
+  }
+
+  .sandbox .payout-everyone,
+  .sandbox-terms {
+    margin-bottom: 8px;
+  }
+
+  .sandbox .payout-everyone {
+    margin-top: 8px;
+  }
+
+  /* The contract and the ownership are a pair, as close as the panels on wider windows. */
+  .sandbox .frame-body {
+    gap: 8px;
+  }
+
+  .sandbox .frame-body > .main-button {
+    margin-bottom: 16px;
+  }
+}
+
+/* The controls sit beside the panels, and the panels stay in view while the controls scroll. */
+@media (min-width: 48em) {
+  .sandbox .frame-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 304px;
+    align-items: start;
+    gap: 16px 24px;
+  }
+
+  .sandbox .frame-intro {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+
+  /* In line with the titles of the panels. */
+  .sandbox .frame-controls {
+    padding-top: 17px;
+  }
+
+  .sandbox .frame-panels {
+    position: sticky;
+    top: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sandbox .frame-panel {
+    padding: 16px 24px;
+  }
+
+  .sandbox .terms,
+  .sandbox .terms-group:last-child {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .sandbox .terms-group {
+    grid-column: auto;
+    gap: 24px;
+  }
+
+  .sandbox .frame-action {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sandbox .main-button {
+    grid-column: auto;
+  }
+}
+
+/* A tablet held upright: tighter, so the bar is in the first view of 768 by 1024. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .sandbox .frame-main {
+    grid-template-columns: minmax(0, 1fr) 288px;
+    gap: 8px 24px;
+  }
+
+  .sandbox .frame-panel {
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  .sandbox .clause {
+    gap: 8px;
+  }
+
+  .sandbox .frame-controls {
+    padding-top: 9px;
+  }
+}
+
+@media (min-width: 64em) {
+  /* Room for two lines, so the amount below stays put when the sentence gets longer. */
+  .sandbox-summary {
+    min-height: 3em;
+  }
+
+  .sandbox .frame-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A small laptop: every pixel goes to the words. */
+@media (min-width: 64em) and (max-width: 74.99em) {
+  .sandbox .frame-main {
+    grid-template-columns: minmax(0, 1fr) 288px;
+    column-gap: 16px;
+  }
+
+  .sandbox .frame-panel {
+    padding: 16px;
+  }
+}

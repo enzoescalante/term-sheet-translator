@@ -1,0 +1,1133 @@
+/* Only the Latin files, so the build ships nothing that no word on the site needs.
+   index.html preloads the same two. */
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+329, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+:root {
+  --page: #f5f7fa;
+  --paper: #ffffff;
+  --ink: #14181f;
+  --quiet: #55606e;
+  --rule: #7a8594;
+  /* Edge of a panel or section. Never the edge of a control, because it is too faint for that. */
+  --edge: #d5dce5;
+  --founders: #1f4fd8;
+  --series-a: #5f6b7a;
+  --safe: #a9b4c2;
+  --team: #d5dce5;
+  --mark: #ffe45c;
+
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+
+  /* 16, 18, 22, 32, 48. In rem, so they grow with the reader's own text size. */
+  --text-small: 1rem;
+  --text: 1.125rem;
+  --text-large: 1.375rem;
+  --text-title: 2rem;
+  --text-amount: 3rem;
+
+  --slide: 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--text) / 1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+h1 {
+  max-width: 24em;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--text);
+  font-weight: 600;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* White, then ink: one of the two always stands out, on the page and beside the blue button. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Widths below keep lines at 62 characters or fewer. */
+
+/* Frame */
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1216px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.frame-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+
+.frame-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.frame-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.frame-progress {
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+.frame-skip {
+  margin-left: auto;
+}
+
+/* The name stands on two lines, so all three parts share one row of a phone. */
+@media (max-width: 47.99em) {
+  .frame-top {
+    column-gap: 12px;
+    font-size: var(--text-small);
+  }
+
+  a.frame-name {
+    max-width: 5.5em;
+    line-height: 1.2;
+  }
+}
+
+.frame-main,
+.frame-lower {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.frame-main {
+  padding: 8px 0 24px;
+}
+
+.frame-intro {
+  display: grid;
+  gap: 8px;
+}
+
+.frame-intro p,
+.frame-panel > p,
+.frame-body > p {
+  max-width: 32rem;
+}
+
+.frame-panels {
+  display: grid;
+  gap: 8px;
+}
+
+.frame-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px 16px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+}
+
+.frame-controls {
+  display: grid;
+  min-width: 0;
+}
+
+.frame-body {
+  display: grid;
+  gap: 16px;
+}
+
+.frame-action {
+  display: grid;
+  gap: 24px;
+}
+
+.frame-takeaway {
+  max-width: 40rem;
+  font-size: var(--text-large);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.main-button {
+  min-height: 56px;
+  padding: 8px 32px;
+  /* Unseen until forced colors turn it into the button's edge. */
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: var(--founders);
+  color: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-button.is-quiet {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.main-button:hover {
+  background: color-mix(in srgb, var(--founders) 80%, var(--ink));
+}
+
+.main-button.is-quiet:hover {
+  background: var(--page);
+}
+
+.frame-footer {
+  margin-top: auto;
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--edge);
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+/* ClauseCard. The serif is for contract language only. */
+
+.clause {
+  display: grid;
+  gap: 16px;
+}
+
+.clause-document,
+.clause-source {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.clause-excerpt,
+.clause-text,
+.clause-line {
+  font-family: var(--serif);
+}
+
+.clause-excerpt {
+  max-width: 36rem;
+  font-size: var(--text-large);
+  line-height: 1.6;
+}
+
+.clause-text {
+  max-width: 32rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.clause-replaced {
+  max-width: 36rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.clause-replaced del {
+  font-family: var(--serif);
+}
+
+mark {
+  background: none;
+  color: inherit;
+}
+
+mark.lit {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+  text-decoration: underline 2px var(--ink);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+  animation: light-up var(--slide);
+}
+
+/* Opening the full clause is not a change of terms, so nothing moves there. */
+.clause-text mark.lit {
+  animation: none;
+}
+
+@keyframes light-up {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+.clause details > p + p {
+  margin-top: 16px;
+}
+
+:is(.clause, .lesson-words) summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.clause details[open] .when-closed,
+.clause details:not([open]) .when-open {
+  display: none;
+}
+
+:is(.clause, .lesson-words) summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.clause, .lesson-words) summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+:is(.clause, .lesson-words) details[open] > summary::after {
+  margin-top: 4px;
+  rotate: 225deg;
+}
+
+:is(.clause, .lesson-words) details[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* PayoutBar */
+
+.holder-founders {
+  background: var(--founders);
+}
+.holder-team {
+  background: var(--team);
+}
+.holder-safe {
+  background: var(--safe);
+}
+.holder-seriesA {
+  background: var(--series-a);
+}
+
+.payout-track,
+.payout-split,
+.swatch {
+  forced-color-adjust: none;
+}
+
+/* Hatching in the holder's color, or close to it. The pattern itself says "gone", so it also works in gray. */
+.hatch-founders {
+  --hatch: var(--founders);
+}
+.hatch-team {
+  /* The team's own gray is too pale for thin lines. */
+  --hatch: var(--rule);
+}
+.hatch-safe {
+  --hatch: var(--safe);
+}
+.hatch-seriesA {
+  --hatch: var(--series-a);
+}
+
+[class*='hatch-'] {
+  background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, var(--paper) 2px 6px);
+}
+
+/* What was added is mostly color. What is gone is mostly white. */
+[class*='hatch-'].is-gain {
+  background: repeating-linear-gradient(135deg, var(--hatch) 0 4px, var(--paper) 4px 6px);
+}
+
+.payout {
+  container-type: inline-size;
+}
+
+.payout-asks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.payout-name {
+  flex-basis: 100%;
+}
+
+.payout-amount {
+  /* Very large text on a small phone stops growing here, so "$100.00M" still fits on one line. */
+  font-size: min(var(--text-amount), 21cqi);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.payout-amount.is-founders {
+  color: var(--founders);
+}
+
+.payout-of {
+  color: var(--quiet);
+}
+
+.payout-change {
+  /* Centers the words on the hatched part, and keeps them inside the bar when it is near an end. */
+  display: grid;
+  grid-template-columns: minmax(0, var(--left)) auto minmax(0, var(--right));
+  margin-top: 8px;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.payout-change > span {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.payout-change + .payout-scale {
+  margin-top: 8px;
+}
+
+.payout-scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 16px;
+}
+
+.payout-track,
+.tick-line,
+.tick-label {
+  grid-column: 1;
+}
+
+.payout-track {
+  position: relative;
+  grid-row: 1;
+  background: var(--paper);
+  height: 40px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.payout-gap {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.payout-fill {
+  position: relative;
+  height: 100%;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  transition: width var(--slide);
+}
+
+.payout-kept {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+:is(.payout-fill, .payout-kept).holder-founders {
+  box-shadow: none;
+}
+
+/* Under the bar, never across it, where a line would cut the fill into pieces.
+   The line style tells the ticks apart, with or without their labels. */
+.tick-line {
+  grid-row: 2 / calc(var(--row) + 1);
+  justify-self: start;
+  width: 2px;
+  translate: -1px 0;
+}
+
+.tick-line,
+.tick-key {
+  border-left: 2px solid var(--ink);
+}
+
+.tick-line.is-guess,
+.tick-key.is-guess {
+  border-left-style: dashed;
+}
+
+.tick-line.is-also,
+.tick-key.is-also {
+  border-left-style: dotted;
+}
+
+.tick-label {
+  grid-row: var(--row);
+  display: grid;
+  grid-template-columns: var(--from) var(--room);
+  font-size: var(--text-small);
+}
+
+.tick-key {
+  display: none;
+  flex: none;
+  height: 1.25em;
+}
+
+.tick-text {
+  grid-column: 2;
+  justify-self: start;
+  margin: 4px 0 0 8px;
+}
+
+.tick-label.is-left > .tick-text {
+  justify-self: end;
+  margin: 4px 8px 0 0;
+  text-align: right;
+}
+
+/*
+ * No room beside the ticks: the labels go under the bar instead, each with a sample of its line.
+ * Once for ticks that leave too little space, and once for a bar that is narrow for its text.
+ */
+.is-tight > .tick-line {
+  grid-row: 1;
+  align-self: end;
+  height: 8px;
+  margin-bottom: -8px;
+}
+
+.is-tight > .tick-label {
+  grid-row: auto;
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.is-tight .tick-key {
+  display: block;
+}
+
+.is-tight > .tick-label > .tick-text {
+  margin: 0;
+  text-align: left;
+}
+
+@container (max-width: 17rem) {
+  .payout-scale > .tick-line {
+    grid-row: 1;
+    align-self: end;
+    height: 8px;
+    margin-bottom: -8px;
+  }
+
+  .payout-scale > .tick-label {
+    grid-row: auto;
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .payout-scale .tick-key {
+    display: block;
+  }
+
+  .payout-scale > .tick-label > .tick-text {
+    margin: 0;
+    text-align: left;
+  }
+}
+
+.payout-everyone {
+  margin: 16px 0 8px;
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+
+.payout-split {
+  display: flex;
+  height: 16px;
+}
+
+.payout-part {
+  display: flex;
+  transition: width var(--slide);
+}
+
+.payout-split.is-empty {
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+/* The outline is a shadow, so a holder who gets nothing draws nothing. */
+.payout-part > span {
+  width: calc(100% - 2px);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.payout-part:last-child > span {
+  width: 100%;
+}
+
+.payout-list {
+  display: grid;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.payout-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  padding: 4px 0;
+  line-height: 1.35;
+}
+
+.payout-list li + li {
+  border-top: 1px solid var(--edge);
+}
+
+.swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.payout-text {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.payout-compact .payout-asks {
+  column-gap: 4px;
+}
+
+.payout-compact .payout-name {
+  flex-basis: auto;
+  font-size: var(--text-small);
+}
+
+.payout-compact .payout-amount {
+  font-size: var(--text-large);
+  letter-spacing: 0;
+}
+
+.payout-compact .payout-of {
+  margin-left: auto;
+  font-size: var(--text-small);
+}
+
+.payout-compact .payout-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  font-size: var(--text-small);
+}
+
+.payout-compact .payout-list li {
+  display: grid;
+  grid-template-columns: auto auto;
+  padding: 0;
+  border: 0;
+}
+
+.payout-compact .payout-text {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.payout-cause {
+  padding-bottom: 8px;
+  overflow: hidden;
+  font-family: var(--serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only where the panels are stacked. Frame decides when there is room and need for it. */
+.frame-pinned {
+  display: none;
+}
+
+@media (max-width: 47.99em) {
+  .frame-pinned {
+    display: block;
+    visibility: hidden;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .frame-pinned.is-shown {
+    visibility: visible;
+  }
+
+  .frame-controls :is(input, button) {
+    scroll-margin-top: var(--pinned-room, 0);
+  }
+}
+
+/* GuessControl and TermControls */
+
+.field {
+  container-type: inline-size;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.field-head label,
+legend {
+  padding: 0;
+  font-weight: 500;
+}
+
+.field-value {
+  font-weight: 600;
+}
+
+.guess .field-value {
+  font-size: var(--text-title);
+  line-height: 1.25;
+}
+
+.field-row {
+  display: grid;
+  grid-template: 'less range more' / 48px minmax(0, 1fr) 48px;
+  gap: 8px 16px;
+}
+
+.step-less {
+  grid-area: less;
+}
+
+.field-row input {
+  grid-area: range;
+}
+
+.step-more {
+  grid-area: more;
+}
+
+/* In px like the buttons: under this, less than 112 px would be left for the slider. */
+@container (max-width: 239px) {
+  .field-row {
+    grid-template: 'range range' 'less more' / 48px 48px;
+    justify-content: space-between;
+  }
+}
+
+.step-button {
+  position: relative;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.step-button:hover {
+  border-color: var(--ink);
+}
+
+.step-button::before,
+.step-more::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+}
+
+.step-more::after {
+  rotate: 90deg;
+}
+
+.step-button[aria-disabled='true'] {
+  border-color: var(--edge);
+  color: var(--rule);
+  cursor: default;
+}
+
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / var(--filled) 100% var(--paper);
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+input[type='range']:disabled {
+  cursor: default;
+}
+
+input[type='range']:disabled::-webkit-slider-thumb {
+  background: var(--rule);
+}
+
+input[type='range']:disabled::-moz-range-thumb {
+  background: var(--rule);
+}
+
+input[type='range']:disabled::-webkit-slider-runnable-track {
+  background: var(--page);
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+/* Under this, a long word does not fit beside its circle, so it goes below. */
+@container (max-width: 160px) {
+  .choice {
+    flex-wrap: wrap;
+    padding-inline: 8px;
+  }
+}
+
+.choice:hover {
+  border-color: var(--ink);
+}
+
+.choice:has(:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.field-note {
+  max-width: 28rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+/* Still in the page, so the first note to arrive is announced, but out of the layout. */
+.field-note:empty {
+  position: absolute;
+}
+
+.terms,
+.terms-group {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+
+@media (min-width: 48em) {
+  .frame {
+    padding: 0 32px;
+  }
+
+  .frame-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A steady height keeps the main button in the same place from step to step. */
+  .frame-panel {
+    min-height: 544px;
+    padding: 24px;
+  }
+
+  .frame-action {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  /* The guess sits where the takeaway will be, so the button stays where it was. */
+  .frame-lower:has(> .frame-controls > .guess) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .frame-lower:has(> .frame-controls > .guess) > .frame-body {
+    grid-column: 1 / -1;
+  }
+
+  .frame-second {
+    grid-column: 1;
+  }
+
+  /* The sandbox has one step, so it can use the room for its controls. */
+  .frame-main:has(.terms) .frame-panel {
+    min-height: 0;
+  }
+
+  .main-button {
+    grid-column: 2;
+    min-width: 224px;
+  }
+
+  .guess {
+    max-width: 568px;
+  }
+
+  .terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .terms-wide,
+  .terms-group:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .terms-group:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  .frame-top {
+    padding: 8px 0;
+  }
+
+  .frame-panel {
+    min-height: 456px;
+    padding: 24px 32px;
+  }
+
+  .terms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .terms-group:last-child {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Two columns shorten the money panel, and bring each amount closer to its name. */
+@container (min-width: 26rem) {
+  .payout:not(.payout-compact) .payout-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+
+  .payout-list li:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  mark.lit {
+    animation: none;
+  }
+
+  .payout-fill,
+  .payout-part {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  mark.lit {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+    text-decoration-color: MarkText;
+    /* Inside the highlight, because a dark page would swallow it below. */
+    text-underline-offset: 0.1em;
+  }
+
+  /* The glyphs are painted boxes, which forced colors would paint over. */
+  .step-button::before,
+  .step-more::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  .step-button[aria-disabled='true']::before,
+  .step-more[aria-disabled='true']::after {
+    background: GrayText;
+  }
+
+  .payout-track,
+  .payout-split,
+  .swatch {
+    --rule: CanvasText;
+    --paper: Canvas;
+  }
+
+  [class*='hatch-'] {
+    --hatch: CanvasText;
+  }
+}

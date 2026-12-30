@@ -1,0 +1,55 @@
+name: Quality checks
+# On every push and pull request, and whenever someone presses "Run workflow" on this page.
+# The two jobs run side by side, so one run stays short.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# it only reads the repository
+permissions:
+  contents: read
+
+jobs:
+  words-and-math:
+    name: words, math and packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # every action is pinned to one exact version, so nobody can change it under us
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Check the words and the types, and build the site
+        run: npm run build
+      - name: Check every deal against the separate Python solver
+        run: npm run check:math
+      - run: npm audit
+
+  browser:
+    name: browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --workers=2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: browser-test-results
+          path: test-results/
+          retention-days: 7

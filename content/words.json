@@ -1,0 +1,355 @@
+{
+  "clauses": [
+    {
+      "id": "safeCap",
+      "document": "SAFE",
+      "termSheetLine": "Post-money valuation cap: {safeCapM}",
+      "plain": "A valuation cap limits the company value used to price the SAFE's shares. That value divided by the number of shares gives the price of each one. Post-money counts the SAFE money, not the next round's.",
+      "variants": {
+        "none": {
+          "text": "The investor pays the company $1M today. When the company next raises money by selling preferred stock at a set price, this SAFE turns into shares of preferred stock. The number of shares is $1M divided by the price per share that the new investors pay. No valuation cap applies, so that is the only price used.",
+          "cause": "No valuation cap applies",
+          "effect": "The SAFE investor pays the same price per share as the new investors. Paying in earlier gives no lower price."
+        },
+        "capped": {
+          "text": "The investor pays the company $1M today. When the company next raises money by selling preferred stock at a set price, this SAFE turns into shares of preferred stock. The $1M is divided by the cap price, and separately by the price per share that the new investors pay. The investor receives whichever number of shares is larger. The cap price is the {safeCapM} valuation cap divided by all of the company's shares just before the new money arrives. That count includes the shares this SAFE turns into. It leaves out any option pool shares added for the new round, so a new pool does not raise the number of shares this SAFE receives at the cap price.",
+          "cause": "the {safeCapM} valuation cap",
+          "effect": "The cap can only lower the price the SAFE investor pays. A lower price buys more shares, which leaves the founders a smaller part."
+        }
+      },
+      "official": {
+        "name": "Y Combinator SAFE with a valuation cap (version 1.2)",
+        "url": "https://www.ycombinator.com/documents"
+      },
+      "checkedOn": "2026-12-30",
+      "sourceNote": "Written fresh for this site after reading the official form. The official set also has an uncapped version with a different feature. Our version with no cap is a contrast only."
+    },
+    {
+      "id": "optionPool",
+      "document": "Term sheet",
+      "termSheetLine": "New option pool: {poolPct} of the company after the round",
+      "plain": "An option pool is shares set aside for the team. The company's value divided by the count of its shares gives the price of each new share.",
+      "variants": {
+        "none": {
+          "text": "The company is valued at $20M before the new money arrives. The price of each new preferred share is $20M divided by all of the company's shares at that point. The count includes the founders' shares and the shares the SAFE turns into. No new option pool is created in this round.",
+          "cause": "No new option pool is created",
+          "effect": "Nobody gives up ownership to make room for a pool."
+        },
+        "existing": {
+          "text": "The company is valued at $20M before the new money arrives. The price of each new preferred share is $20M divided by all of the company's shares at that point. The count includes the founders' shares, the shares the SAFE turns into, and the new option pool. The pool is sized to be {poolPct} of all shares once the round has closed.",
+          "cause": "and the new option pool",
+          "effect": "The founders make room for the pool. So does the SAFE investor, if its cap would give it a lower price without the pool. The new investors do not."
+        },
+        "everyone": {
+          "text": "The company is valued at $20M before the new money arrives. The price of each new preferred share is $20M divided by all of the company's shares at that point. The count includes the founders' shares and the shares the SAFE turns into. That count does not include the new option pool, which is added after the new investors have their shares. The pool is sized to be {poolPct} of all shares once it has been added, so every holder's percentage shrinks in the same proportion.",
+          "cause": "does not include the new option pool",
+          "effect": "Everyone makes room for the pool, including the new investors. Each holder gives up the same fraction of its ownership."
+        }
+      },
+      "official": {
+        "name": "NVCA Model Term Sheet (December 2026)",
+        "url": "https://nvca.org/document/nvca-model-term-sheet-december-2026-2/"
+      },
+      "checkedOn": "2026-12-30",
+      "sourceNote": "Written fresh for this site after reading the official form. The form counts the pool before the new money. The version everyone shares is our own, for contrast."
+    },
+    {
+      "id": "preference",
+      "document": "Charter",
+      "termSheetLine": "Liquidation preference: {multiple}",
+      "plain": "Liquidation means the company is sold or shut down. A liquidation preference is money investors can take first, before the founders and the team.",
+      "variants": {
+        "1x": {
+          "text": "If the company is sold or shut down, each investor holding preferred stock has a preference equal to 1x the money paid for its shares. Money paid for a SAFE counts as money paid for the shares it turned into. Preferences are paid before common stock receives anything. All preferences rank equally. If there is too little money to pay them all, each investor receives a part in proportion to its preference. The participation clause says when an investor gives up its preference and whether it can receive more.",
+          "cause": "equal to 1x the money paid for its shares",
+          "effect": "Investors can get their money back before the founders and the team receive anything."
+        },
+        "2x": {
+          "text": "If the company is sold or shut down, each investor holding preferred stock has a preference equal to 2x the money paid for its shares. Money paid for a SAFE counts as money paid for the shares it turned into. Preferences are paid before common stock receives anything. All preferences rank equally. If there is too little money to pay them all, each investor receives a part in proportion to its preference. The participation clause says when an investor gives up its preference and whether it can receive more.",
+          "cause": "equal to 2x the money paid for its shares",
+          "effect": "Investors can get double their money back before the founders and the team receive anything."
+        }
+      },
+      "official": {
+        "name": "NVCA Model Certificate of Incorporation (November 2026)",
+        "url": "https://nvca.org/document/certificate-of-incorporation-fall-2026/"
+      },
+      "checkedOn": "2026-12-30",
+      "sourceNote": "Written fresh for this site after reading the official form. The form leaves the multiple blank."
+    },
+    {
+      "id": "participation",
+      "document": "Charter",
+      "termSheetLine": "Liquidation preference: {multiple} {participation}",
+      "plain": "A preference is money an investor can take first: 1x is the amount it paid in. Participation decides if it also shares in the rest. An as-converted share is what it would get holding common stock, the ordinary kind of shares.",
+      "variants": {
+        "no": {
+          "text": "If the company is sold or shut down, each investor holding preferred stock receives the greater of its {multiple} preference or its as-converted share, but never both. The as-converted share is what the investor would receive if its preferred shares had been turned into common stock just before the sale. An investor paid its as-converted share gives up its preference. Each investor's amounts are compared on the basis that every other investor also receives whichever amount is greater for it. After the remaining preferences are paid, the rest is divided by number of shares among the common stock and the investors paid as if they held common stock.",
+          "cause": "the greater of its {multiple} preference or its as-converted share",
+          "effect": "Each investor receives its preference or its share of the sale, whichever is more. It does not receive both."
+        },
+        "yes": {
+          "text": "If the company is sold or shut down, each investor holding preferred stock first receives its {multiple} preference. Once every preference has been paid, each of those investors also shares in what remains, alongside the common stock. The remaining money is divided by number of shares, counting each preferred share as if it had been turned into common stock. There is no limit on the total an investor can receive, and sharing in the rest does not cost it the preference.",
+          "cause": "also shares in what remains",
+          "effect": "Each investor receives its preference, then shares in anything left."
+        }
+      },
+      "official": {
+        "name": "NVCA Model Certificate of Incorporation (November 2026)",
+        "url": "https://nvca.org/document/certificate-of-incorporation-fall-2026/"
+      },
+      "checkedOn": "2026-12-30",
+      "sourceNote": "Written fresh for this site after reading the official form. The form has separate wording for each version, and so do we."
+    }
+  ],
+  "lessons": {
+    "1": {
+      "id": 1,
+      "clauseId": "safeCap",
+      "setup": "An early investor pays $1M through a SAFE, an agreement to get shares later. Then comes the first large round, the Series A. New investors value the company at $20M, then add $5M.",
+      "known": "So far, both pay the same price per share. The SAFE investor owns {known}.",
+      "question": "Now add an $8M cap on the company value used to price the SAFE. How much does the SAFE investor own?",
+      "why": "The cap lets the SAFE investor buy shares as if the company were worth {cap}, not {companyValue}.\nSo it pays {perDollar} where the new investors pay a dollar.\nEach dollar buys {times} times what a new investor's dollar buys. The investor owns {answer}, not {known}.\nThe founders make room, going from {foundersBefore} to {foundersNow}.",
+      "words": [
+        "safe",
+        "seriesA",
+        "valuationCap",
+        "postMoney"
+      ],
+      "next": "Next: the option pool"
+    },
+    "2": {
+      "id": 2,
+      "clauseId": "optionPool",
+      "setup": "The same deal, now with the $8M cap. The new investors also want an option pool: shares set aside for the team.",
+      "known": "With no pool yet, the founders own {known}.",
+      "question": "Now add a pool of 10% of the company. Only the founders and the SAFE investor make room for it. How much do the founders own?",
+      "why": "The contract counts the pool's shares before setting the price. Same value, more shares: a lower price.\nAt that lower price, the new investors still get their full {newInvestors}. The whole {pool} comes from the founders and the SAFE investor.\nHad the new investors made room too, they would own {newInvestorsShared}, and the founders {foundersShared}.",
+      "words": [
+        "option",
+        "optionPool",
+        "seriesA",
+        "existingHolders"
+      ],
+      "next": "Next: who gets paid first"
+    },
+    "3": {
+      "id": 3,
+      "clauseId": "participation",
+      "setup": "Years later, the same company sells for $15M. It raised no more rounds. The investors hold preferred stock, shares that can be paid first. Their 1x preference is the money they paid in.",
+      "known": "For now, each investor gets its money back or its share of the sale, whichever is more. The founders receive {known}.",
+      "question": "Now the investors are participating: each gets its money back, then also shares in the rest. How much do the founders receive?",
+      "why": "First, the investors get back the {first} they paid in. That leaves {left} of the {price}.\nEveryone, investors included, splits that by ownership: the founders' {foundersNow} is {answer}.\nBefore, each investor received its money back or a share, never both.",
+      "words": [
+        "preferredStock",
+        "commonStock",
+        "preference1x",
+        "asConverted",
+        "participating"
+      ],
+      "next": "Change the deal yourself"
+    }
+  },
+  "definitions": {
+    "safe": {
+      "term": "SAFE",
+      "meaning": "Simple agreement for future equity. An investor pays now for shares in a later round, if one happens."
+    },
+    "seriesA": {
+      "term": "Series A",
+      "meaning": "Often a company's first large round. New investors buy preferred stock at a set price."
+    },
+    "valuationCap": {
+      "term": "Valuation cap",
+      "meaning": "The highest company value used to price the SAFE's shares."
+    },
+    "postMoney": {
+      "term": "Post-money",
+      "meaning": "A company value that counts money raised. This cap counts the SAFE money, not the Series A's."
+    },
+    "option": {
+      "term": "Option",
+      "meaning": "The right to buy a share later at a set price."
+    },
+    "optionPool": {
+      "term": "Option pool",
+      "meaning": "Shares set aside so the company can give options to its team."
+    },
+    "existingHolders": {
+      "term": "Existing holders",
+      "meaning": "Everyone in before the new investors: here, the founders and the SAFE investor."
+    },
+    "preferredStock": {
+      "term": "Preferred stock",
+      "meaning": "Shares with extra rights, such as being paid first when the company is sold."
+    },
+    "commonStock": {
+      "term": "Common stock",
+      "meaning": "The ordinary kind of shares. Here, the founders and the team hold it."
+    },
+    "preference1x": {
+      "term": "1x preference",
+      "meaning": "The right to take first an amount equal to the money paid in."
+    },
+    "asConverted": {
+      "term": "As-converted share",
+      "meaning": "What an investor would get if its preferred stock were turned into common stock."
+    },
+    "participating": {
+      "term": "Participating",
+      "meaning": "Taking the preference first, then also sharing in the rest."
+    }
+  },
+  "ui": {
+    "common.siteName": "Term Sheet Translator",
+    "common.footer": "A teaching example with a made-up company. Not legal advice.",
+    "common.home": "Home",
+    "common.skipToSandbox": "Skip to sandbox",
+    "common.contract": "The contract",
+    "common.money": "The money",
+    "common.headlineTerm": "The short version",
+    "common.showFullClause": "Show the full clause",
+    "common.hideFullClause": "Hide the full clause",
+    "common.litPhrase": "Highlighted phrase:",
+    "common.replaced": "Replaced:",
+    "common.words": "Words in this lesson",
+    "common.sampleNote": "Sample wording written for this site, not copied from an official form.",
+    "common.officialForm": "Compare it with the official form",
+    "common.checked": "checked",
+    "common.document.SAFE": "From the SAFE, an agreement that trades money now for shares later.",
+    "common.document.Term sheet": "From the term sheet, a short summary of the deal. The full contracts follow it.",
+    "common.document.Charter": "From the charter, a company document filed with the state. These terms are added to it as part of the round.",
+    "common.capNone": "none",
+    "common.participating": "participating",
+    "common.nonParticipating": "non-participating",
+    "common.whoGets": "Who gets the {price}",
+    "common.whoOwns": "Who owns the company",
+    "holder.founders": "Founders",
+    "holder.team": "Team",
+    "holder.safe": "SAFE investor",
+    "holder.seriesA": "Series A investor",
+    "holder.short.founders": "Founders",
+    "holder.short.team": "Team",
+    "holder.short.safe": "SAFE",
+    "holder.short.seriesA": "Series A",
+    "lesson.progress": "Lesson {n} of 3",
+    "lesson.title.1": "The SAFE cap",
+    "lesson.title.2": "The option pool",
+    "lesson.title.3": "Who gets paid first",
+    "lesson.changed.1": "The SAFE now has an $8M valuation cap.",
+    "lesson.changed.2": "The round now adds a 10% option pool.",
+    "lesson.changed.3": "At the $15M sale, the investors are now participating.",
+    "lesson.loss": "{gap} less",
+    "lesson.gain": "{gap} more",
+    "lesson.outOf.usd": "of {price}",
+    "lesson.outOf.pct": "of the company",
+    "lesson.guessLower": "Lower the guess",
+    "lesson.guessHigher": "Raise the guess",
+    "lesson.checkGuess": "Check my guess",
+    "lesson.notSure": "I'm not sure, show me",
+    "lesson.seeWhy": "See why",
+    "lesson.why": "Why it changed",
+    "lesson.tick.before": "Before",
+    "lesson.tick.guess": "Your guess",
+    "lesson.tick.everyone": "If new investors make room too",
+    "lesson.result.right": "You got it",
+    "lesson.result.tooHigh": "Your guess was {offBy} too high.",
+    "lesson.result.tooLow": "Your guess was {offBy} too low.",
+    "lesson.result.ownership": "The phrase \"{phrase}\" caused this change.",
+    "lesson.result.cost": "The phrase \"{phrase}\" costs these founders {gap}.",
+    "sandbox.title": "Sandbox",
+    "sandbox.intro": "Change a term and see who gets paid. Its phrase lights up.",
+    "sandbox.terms": "The terms",
+    "sandbox.safeCapM": "SAFE valuation cap",
+    "sandbox.noCap": "No cap",
+    "sandbox.poolPct": "New option pool",
+    "sandbox.poolAbsorbedBy": "Who makes room for the pool",
+    "sandbox.poolAbsorbedByNote": "Existing holders are the founders. The SAFE investor joins them if its cap would give it a lower price without the pool.",
+    "sandbox.poolAbsorbedBy.existing": "Existing holders",
+    "sandbox.poolAbsorbedBy.everyone": "Everyone",
+    "sandbox.preferenceMultiple": "Liquidation preference",
+    "sandbox.preferenceMultiple.1": "1x, their money back",
+    "sandbox.preferenceMultiple.2": "2x, double their money",
+    "sandbox.participating": "Participation",
+    "sandbox.participating.no": "Non-participating",
+    "sandbox.participating.yes": "Participating",
+    "sandbox.salePriceM": "Sale price",
+    "sandbox.lower": "Lower",
+    "sandbox.higher": "Raise",
+    "sandbox.reset": "Reset to the lesson deal",
+    "sandbox.noPoolNote": "There is no new pool, so nobody has to make room.",
+    "sandbox.salePriceNote": "The sale price is not a contract term. The contract decides how it is split.",
+    "sandbox.start": "This is the deal from the lessons.",
+    "sandbox.lessonTerms": "These are the lesson deal's terms, at a {price} sale.",
+    "sandbox.ownership": "Who owns the company after the round",
+    "sandbox.phrase": "The phrase behind the last term change",
+    "sandbox.tick.lesson": "Lesson deal",
+    "sandbox.sameAsLesson": "Same as the lesson deal",
+    "sandbox.little": "a little",
+    "sandbox.result.less": "The founders receive {gap} less than with the lesson deal's terms.",
+    "sandbox.result.more": "The founders receive {gap} more than with the lesson deal's terms.",
+    "sandbox.result.same": "The founders receive the same as with the lesson deal's terms.",
+    "sandbox.result.spoken": "{gap} than with the lesson deal's terms.",
+    "sandbox.result.update": "At a {price} sale, the founders receive {amount}.",
+    "sandbox.result.preferencesUseAll": "The investors' preferences use up the whole sale price.",
+    "sandbox.result.nothingToSplit": "There is nothing to split.",
+    "sandbox.result.capTooHigh": "This cap is too high to change anything here.",
+    "home.headline": "One phrase costs these founders {gap}.",
+    "home.intro": "Three lessons for first-time founders on who gets paid.",
+    "home.switchLabel": "At a {price} sale, the investors are:",
+    "home.switch.no": "Non-participating",
+    "home.switch.yes": "Participating",
+    "home.clauseNote": "Sample wording from the company's charter, written for this site.",
+    "home.effect.no": "Each investor gets its money back or a share of the sale, whichever is more.",
+    "home.effect.yes": "Investors get their money back first, then also share in whatever is left.",
+    "home.start": "Start lesson 1",
+    "home.lessons": "What the lessons cover",
+    "home.lesson.1": "A SAFE is an agreement that trades money now for shares later. A cap limits the price of those shares.",
+    "home.lesson.2": "Shares are set aside for the team. The contract says whose part shrinks to make room.",
+    "home.lesson.3": "The company is sold. One phrase changes how much is left for the founders.",
+    "home.sandbox": "Change the terms in the sandbox",
+    "about.title": "About this page",
+    "about.intro": "This page shows what a contract term does to the money. It does not say whether to agree to it.",
+    "about.leftOut": "What the numbers leave out",
+    "about.assumptions": "What the numbers assume",
+    "about.forms": "The official forms",
+    "about.formsIntro": "The clauses here are samples written for this site, not copied from a form. Each can be compared with a real one.",
+    "about.form.safeCap": "SAFE valuation cap",
+    "about.form.optionPool": "Option pool",
+    "about.form.preference": "Liquidation preference",
+    "about.form.participation": "Participation",
+    "about.formChecked": "Checked {date}",
+    "about.howTested": "How the math was checked",
+    "about.license": "License",
+    "about.licenseCode": "The code is under Apache 2.0.",
+    "about.licenseWords": "The words and art are under CC BY-NC-SA 4.0. They may be shared and adapted with credit, on the same terms, but not commercially.",
+    "about.licenseCodeLink": "Read Apache 2.0",
+    "about.licenseWordsLink": "Read CC BY-NC-SA 4.0",
+    "about.report": "Report a mistake",
+    "about.reportLink": "Open an issue on GitHub"
+  },
+  "about": {
+    "leftOut": [
+      "Debt",
+      "Deal fees",
+      "Dividends",
+      "Escrow, which is sale money held back for a while",
+      "Exercise price, which is what a team member pays to turn an option into a share",
+      "SAFE discounts, which are a percentage off the next round's price",
+      "A pool before the round",
+      "Options promised before the round",
+      "Other SAFEs or notes (a note is a loan that can turn into shares)",
+      "Later funding rounds, which can shrink everyone's share and add new preferences",
+      "A sale before the Series A",
+      "Capped participation, which limits how much participating investors can receive"
+    ],
+    "assumptions": [
+      "The $20M company value before the new money includes the shares the SAFE turns into.",
+      "The whole pool is treated as granted, and the team is paid for all of it. Real ungranted options usually receive nothing.",
+      "SAFE shares follow the same preference and participation terms as Series A shares.",
+      "The two preferences are paid side by side. If money runs short, each investor receives a part in proportion."
+    ],
+    "howTested": "A separate program, written in Python from the same rules, worked out 607,824 deals. They cover every setting in the sandbox, at sale prices half a million dollars apart. The program compared each holder's ownership and payout with this site's, and found no differences. Other tests confirm that every payout adds up to the sale price.",
+    "reportMistake": "If a number or a sentence looks off, please say so. Reports are public, and GitHub asks for a free account."
+  }
+}

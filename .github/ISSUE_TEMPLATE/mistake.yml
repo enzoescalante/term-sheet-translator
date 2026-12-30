@@ -1,0 +1,35 @@
+name: Report a mistake
+description: A wrong number, rule or word, or something that doesn't work
+title: "Mistake: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. This page is public, so please **leave out anything about a real deal or company**.
+
+        For a security problem, do not use this form. Open the repository's **Security** tab and press **Report a vulnerability**.
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The lesson and step, the sandbox, or another page.
+      placeholder: Lesson 3, after "See why"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: For a number in the sandbox, please list the terms and the sale price.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: What should it say, and where does that come from?
+      description: For a contract term, a link to an official form or a statute helps most.
+  - type: input
+    id: device
+    attributes:
+      label: If something doesn't work, which device and browser?
+      placeholder: iPhone, Safari
