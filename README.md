@@ -4,6 +4,8 @@
 
 No sign-in, no cookies, no tracking. It works on a phone or a computer.
 
+The site is not online yet. To try it now, [run it yourself](#run-it-yourself).
+
 ![The home screen. On the left, a contract clause with the phrase "also shares in what remains" highlighted. On the right, a bar shows the founders receiving $5.51M of a $15M sale, $2.1M less than without that phrase.](.github/media/preview.png)
 
 ## What a visitor does
