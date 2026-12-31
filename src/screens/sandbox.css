@@ -383,7 +383,11 @@
 
   /* Leaves the longest name and a four-digit amount on one line, also in slightly wider letters. */
   .sandbox .payout:not(.payout-compact) .payout-list {
-    column-gap: 16px;
+    column-gap: 12px;
+  }
+
+  .sandbox .payout:not(.payout-compact) .payout-list li {
+    column-gap: 4px;
   }
 
   /* All four on one line. */
@@ -396,7 +400,7 @@
 }
 
 /* The answers are even halves where the longest one fits in half a column. */
-@media (min-width: 75em) {
+@media (min-width: 80em) {
   .sandbox .choices {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

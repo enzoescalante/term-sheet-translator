@@ -395,6 +395,10 @@
     font-size: var(--text-small);
     white-space: nowrap;
   }
+
+  .home .payout-list li {
+    padding-block: 2px;
+  }
 }
 
 /* With room for it, a line or two on what each lesson covers. */
@@ -405,7 +409,7 @@
 
   .home-lessons {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max-content;
     padding-top: 12px;
   }
 
