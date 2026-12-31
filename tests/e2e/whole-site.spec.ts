@@ -23,7 +23,8 @@ let site: Awaited<ReturnType<typeof serve>>;
 
 test.beforeAll(async () => {
   dist = mkdtempSync(join(tmpdir(), 'site-'));
-  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', dist, '--emptyOutDir'], {
+  // The lock stops two builds at once. Here each test worker builds into a folder of its own.
+  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', dist, '--emptyOutDir', '--bypass-lock'], {
     cwd: root,
     env: { ...process.env, NODE_ENV: 'production' },
     stdio: 'pipe',
