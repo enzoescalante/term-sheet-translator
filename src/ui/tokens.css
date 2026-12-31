@@ -997,6 +997,22 @@ input[type='checkbox'] {
     padding: 0 32px;
   }
 
+  /* A place whose text changes holds the room of its longest text, so nothing below it moves. That
+     text is laid out unseen behind, so the room is right however wide a browser draws the letters. */
+  [data-room] {
+    display: grid;
+  }
+
+  [data-room] > span,
+  [data-room]::after {
+    grid-area: 1 / 1;
+  }
+
+  [data-room]::after {
+    content: attr(data-room);
+    visibility: hidden;
+  }
+
   .frame-panels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

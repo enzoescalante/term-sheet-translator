@@ -3,7 +3,7 @@ import { formatGap, formatSplit } from '../deal/format.ts';
 import { payout } from '../deal/payout.ts';
 import { LESSON_DEAL } from '../deal/types.ts';
 import { go, toHash, type LessonId } from '../route.ts';
-import { ClauseCard } from '../ui/ClauseCard.tsx';
+import { ClauseCard, excerpt } from '../ui/ClauseCard.tsx';
 import { Frame } from '../ui/Frame.tsx';
 import { PayoutBar } from '../ui/PayoutBar.tsx';
 import { useStacked } from '../ui/useStacked.ts';
@@ -24,6 +24,8 @@ function version(participating: boolean) {
 }
 
 const VERSIONS = { no: version(false), yes: version(true) };
+/** The longer of the two excerpts, so the switch never moves what is below the contract. */
+const ROOM = [excerpt(VERSIONS.no.clause), excerpt(VERSIONS.yes.clause)].sort((a, b) => b.length - a.length)[0];
 const GAP = formatGap(VERSIONS.no.usdM.founders, VERSIONS.yes.usdM.founders, 'usd');
 
 /** Where the founders end up under one version, as a line on the bar. */
@@ -66,7 +68,7 @@ export function Home() {
                 ))}
               </div>
             </fieldset>
-            <ClauseCard clause={{ ...forCard(clause), document: ui['home.clauseNote'] }} lit labels={CLAUSE_LABELS} />
+            <ClauseCard clause={{ ...forCard(clause), document: ui['home.clauseNote'] }} lit labels={CLAUSE_LABELS} room={ROOM} />
           </>
         }
         moneyLabel={ui['common.money']}

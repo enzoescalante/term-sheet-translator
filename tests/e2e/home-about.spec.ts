@@ -13,6 +13,8 @@ const fill = (page: Page) => page.locator('.payout-fill');
 const option = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
 
 async function open(page: Page, hash = '#/') {
+  // A fresh load every time: going to the address it already shows would only resize the old page.
+  await page.goto('about:blank');
   await page.goto(`/${hash}`);
   await expect(page.locator('h1')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

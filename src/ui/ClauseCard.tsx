@@ -23,6 +23,8 @@ export interface ClauseCardProps {
   labels: ClauseLabels;
   /** The phrase this one took the place of. Shown once, struck through. */
   replaced?: string;
+  /** The longest excerpt this place will hold, so that it can keep the room for it. */
+  room?: string;
 }
 
 /** Most characters kept on each side of the causing phrase. */
@@ -47,7 +49,13 @@ function around(text: string, cause: string): { before: string; after: string } 
   return { before, after };
 }
 
-export function ClauseCard({ clause, lit, labels, replaced }: ClauseCardProps) {
+/** The words the card shows while its full clause is closed. */
+export function excerpt({ text, cause }: { text: string; cause: string }): string {
+  const { before, after } = around(text, cause);
+  return before + cause + after;
+}
+
+export function ClauseCard({ clause, lit, labels, replaced, room }: ClauseCardProps) {
   const { before, after } = around(clause.text, clause.cause);
   const at = clause.text.indexOf(clause.cause);
   // A new key restarts the lighting when a different clause, or version of it, comes in.
@@ -62,10 +70,12 @@ export function ClauseCard({ clause, lit, labels, replaced }: ClauseCardProps) {
   return (
     <div class="clause">
       <p class="clause-document">{clause.document}</p>
-      <p class="clause-excerpt">
-        {before}
-        {phrase}
-        {after}
+      <p class="clause-excerpt" data-room={room}>
+        <span>
+          {before}
+          {phrase}
+          {after}
+        </span>
       </p>
       {replaced && (
         <p class="clause-replaced">

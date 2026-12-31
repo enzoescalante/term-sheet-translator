@@ -196,22 +196,6 @@
     align-content: start;
   }
 
-  /* Every step holds the room of the first step's text, which is the longest. It is laid out unseen
-     behind the text, so the room is right however wide a browser draws the letters. */
-  .frame-intro [data-room] {
-    display: grid;
-  }
-
-  .frame-intro [data-room] > span,
-  .frame-intro [data-room]::after {
-    grid-area: 1 / 1;
-  }
-
-  .frame-intro [data-room]::after {
-    content: attr(data-room);
-    visibility: hidden;
-  }
-
   .lesson .frame-panel {
     min-height: var(--panel);
   }
