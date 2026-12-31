@@ -23,6 +23,7 @@
     "preact": "11.3.0"
   },
   "devDependencies": {
+    "@1984vc/cap-table": "0.4.0",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
     "fast-check": "5.0.1",
