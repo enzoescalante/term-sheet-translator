@@ -314,14 +314,24 @@
   }
 }
 
-/* A laptop window under 800 px: a little tighter, so the slider is in the first view of 1280 by 720. */
+/* A laptop window under 800 px: tighter, so the slider is in the first view of 1280 by 720,
+   also where a browser draws the letters a little wider and one more line wraps. */
 @media (min-width: 64em) and (max-height: 49.99em) {
   .lesson .frame-main,
   .lesson .frame-lower {
     gap: 16px;
   }
 
+  .lesson .frame-top {
+    padding-block: 0;
+  }
+
+  .lesson .frame-main {
+    padding-top: 0;
+  }
+
   .lesson .frame-panel {
+    gap: 12px;
     min-height: calc(var(--panel) - 16px);
     padding-block: 16px;
   }

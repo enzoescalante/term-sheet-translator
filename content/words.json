@@ -138,7 +138,7 @@
     "3": {
       "id": 3,
       "clauseId": "participation",
-      "setup": "Years later, the same company sells for $15M. It raised no more rounds. The investors hold preferred stock, shares that can be paid first. Their 1x preference is the money they paid in.",
+      "setup": "Years later, the company sells for $15M. It raised no more rounds. The investors hold preferred stock, shares that can be paid first. Their 1x preference is the money they paid in.",
       "plain": "An as-converted share is what an investor would get holding common stock, the ordinary kind of shares.",
       "known": "For now, each investor gets its money back or its share of the sale, whichever is more. The founders receive {known}.",
       "question": "Now the investors are participating: each gets its money back, then also shares in the rest. How much do the founders receive?",

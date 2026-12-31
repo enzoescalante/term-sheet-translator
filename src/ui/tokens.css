@@ -1102,7 +1102,8 @@ input[type='checkbox'] {
 @container (min-width: 26rem) {
   .payout:not(.payout-compact) .payout-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
+    /* Leaves the longest name and its amount on one line, also in slightly wider letters. */
+    column-gap: 24px;
   }
 
   .payout-list li:nth-child(2) {

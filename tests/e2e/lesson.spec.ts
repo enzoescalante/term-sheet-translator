@@ -223,10 +223,14 @@ test.describe('the payout lesson', () => {
 
   test('fits the question in the first view of a laptop, with no empty room above it', async ({ page }, info) => {
     test.skip(info.project.name === 'phone');
-    for (const height of [800, 720]) {
+    test.slow();
+    // Browsers draw the same letters at slightly different widths, so one more line may wrap.
+    for (const [height, spacing] of [[800, '0px'], [800, '0.2px'], [720, '0px'], [720, '0.2px']] as const) {
       await page.setViewportSize({ width: 1280, height });
       for (const id of [1, 2, 3]) {
+        await page.goto('about:blank');
         await open(page, 'guess', id);
+        await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
         await expect(slider(page), `lesson ${id} at ${height}`).toBeInViewport({ ratio: 1 });
         await expect(page.locator('.main-button'), `lesson ${id} at ${height}`).toBeInViewport({ ratio: 1 });
         // The words fit. A little of the tap area below them may not.
