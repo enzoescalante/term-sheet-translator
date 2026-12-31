@@ -343,3 +343,195 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
+
+/* One steady screen. The lessons are a row of links at its foot. */
+@media (min-width: 64em) and (min-height: 40em) {
+  .home .frame-intro {
+    gap: 4px;
+  }
+
+  .home .frame-body {
+    gap: 12px;
+  }
+
+  .home-lessons {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 32px;
+    padding-top: 4px;
+  }
+
+  /* The names of the lessons speak for themselves. The title stays for screen readers. */
+  .home-lessons > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .home-lessons ol {
+    display: flex;
+    gap: 0 32px;
+  }
+
+  .home-lessons li p {
+    display: none;
+  }
+
+  .home-more {
+    flex-wrap: nowrap;
+  }
+}
+
+/* A small laptop, or a tablet turned on its side: all five links stay on one line. */
+@media (min-width: 64em) and (max-width: 74.99em) and (min-height: 40em) {
+  .home-lessons,
+  .home-lessons ol {
+    column-gap: 24px;
+  }
+
+  .home-lessons a {
+    font-size: var(--text-small);
+    white-space: nowrap;
+  }
+}
+
+/* With room for it, a line or two on what each lesson covers. */
+@media (min-width: 75em) and (min-height: 60em) {
+  .home .frame-main > .frame-panels {
+    flex-basis: 30rem;
+  }
+
+  .home-lessons {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    padding-top: 12px;
+  }
+
+  .home-lessons ol {
+    display: grid;
+  }
+
+  .home-lessons li p {
+    display: block;
+  }
+
+  .home-more {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 55.99em) {
+  .home h1 {
+    font-size: 2.5rem;
+  }
+
+  .home .frame-intro p {
+    font-size: var(--text);
+  }
+
+  .home .clause {
+    gap: 8px;
+  }
+
+  .home .clause-excerpt {
+    line-height: 1.5;
+  }
+
+  .home .frame-takeaway {
+    font-size: var(--text);
+  }
+
+  .home .frame-body {
+    gap: 8px;
+  }
+
+  .home .payout-everyone {
+    margin-block: 8px 4px;
+  }
+}
+
+/* Lower still. The narrower margin leaves room for two amounts on a row. */
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 44.99em) {
+  .home .frame-panel {
+    padding-inline: 24px;
+  }
+}
+
+/* About on a steady screen: a list of its parts, and one part at a time beside it. */
+.about-steady .frame-intro p {
+  max-width: none;
+}
+
+.about-steady .frame-lower {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.about-steady .frame-body {
+  flex: 0 1 34.5rem;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px 24px;
+  min-height: 12rem;
+}
+
+.about-list-of-parts {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.about-list-of-parts button {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+}
+
+.about-list-of-parts button:hover {
+  border-color: var(--ink);
+}
+
+.about-list-of-parts button[aria-selected='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 600;
+}
+
+.about-list-of-parts button[aria-selected='true']:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 3px var(--paper);
+}
+
+.about-page {
+  position: relative;
+  overflow-y: auto;
+  padding: 24px 32px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+}
+
+.about-page[hidden] {
+  display: none;
+}
+
+.about-page > .about-section {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+}
+
+/* Name, form and date on one row. */
+.about-page .about-forms li {
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  column-gap: 16px;
+  padding: 4px 0;
+}
+
+.about-page .about-forms span {
+  grid-column: auto;
+}

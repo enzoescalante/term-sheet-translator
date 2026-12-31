@@ -200,7 +200,8 @@ test('printed ownership adds up to 100%', async ({ page }) => {
 test('says when the cap is too high to matter', async ({ page }) => {
   await open(page);
   const cap = slider(page, 'SAFE valuation cap');
-  const note = page.locator('.frame-controls').getByText(CAP_NOTE);
+  // Under its slider, or on a computer beside the title of the contract.
+  const note = page.locator('.frame-controls, .frame-paper').getByText(CAP_NOTE);
   await cap.fill('17');
   await expect(note).toHaveCount(0);
   await cap.fill('18');
@@ -221,17 +222,18 @@ test('a change too small to print is still named', async ({ page }) => {
   await expect(page.locator('.payout-change')).toHaveText('a little more');
 });
 
-test('without a pool, nobody can be asked to make room', async ({ page }) => {
+test('without a pool, nobody can be asked to make room', async ({ page }, info) => {
   await open(page);
   const who = page.getByRole('group', { name: 'Who makes room for the pool' });
   await expect(choice(page, 'Everyone')).toBeEnabled();
   await slider(page, 'New option pool').fill('0');
   await expect(choice(page, 'Existing holders')).toBeDisabled();
   await expect(choice(page, 'Everyone')).toBeDisabled();
-  await expect(who).toContainText('There is no new pool, so nobody has to make room.');
+  // A computer says it on the line of the question. There the contract panel says the rest.
+  await expect(who).toContainText(info.project.name === 'phone' ? 'There is no new pool, so nobody has to make room.' : 'No pool');
   await slider(page, 'New option pool').fill('5');
   await expect(choice(page, 'Everyone')).toBeEnabled();
-  await expect(who).not.toContainText('There is no new pool');
+  await expect(who).not.toContainText(/no (new )?pool/i);
 });
 
 test('Reset restores the lesson deal and clears the comparison', async ({ page }) => {
@@ -396,15 +398,18 @@ for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1724, 964
 
 test('on a common desktop window nothing is behind the terms, and nothing scrolls', async ({ page }, info) => {
   test.skip(info.project.name === 'phone');
-  for (const [width, height] of [[1440, 900], [1724, 964]] as const) {
+  test.slow();
+  for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1724, 964]] as const) {
     for (const [name, find, use] of uses) {
       await page.goto('about:blank');
       await page.setViewportSize({ width, height });
       await open(page);
       await use(find(page));
       for (const part of ['.frame-paper', '.frame-money']) await expectClear(page, page.locator(part), `${part} after ${name} at ${width}`);
-      if (height < 960) continue;
       expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), name).toBe(0);
+      // Nor is anything hidden inside a panel, whatever was changed.
+      const inside = await page.locator('.frame-panel').evaluateAll((all) => all.map((el) => el.scrollHeight - el.clientHeight));
+      expect(Math.max(...inside), `${name} at ${width} by ${height}`).toBeLessThanOrEqual(1);
       await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 1 });
     }
   }
@@ -429,9 +434,10 @@ test('the terms never move when a term is changed, and stay in view while the fu
     const link = page.locator('.clause-source a');
     await link.focus();
     await expectClear(page, link, `official form at ${at}`);
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), at).toBe(0);
+    await page.locator('.frame-paper').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await expectClear(page, page.locator('.frame-paper > p').last(), `last line at ${at}`);
-    // The money comes along, so its bar is beside the last words of the clause.
+    // The money stays, so its bar is beside the last words of the clause.
     await expectClear(page, money(page).locator('.payout-track'), `bar at ${at}`);
     for (const [name, find] of uses) await expect(find(page), `${name} at ${at}`).toBeInViewport({ ratio: 1 });
     // The page can end on a fraction of a pixel.

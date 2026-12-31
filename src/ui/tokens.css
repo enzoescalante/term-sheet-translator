@@ -1017,13 +1017,6 @@ input[type='checkbox'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Reading on in the contract leaves the money as tall as it was, and in view beside its cause. */
-  .frame-panels:has(> .frame-paper details[open]) > .frame-money {
-    position: sticky;
-    top: 8px;
-    align-self: start;
-  }
-
   /* A steady height keeps the main button in the same place from step to step. */
   .frame-panel {
     min-height: 544px;
@@ -1075,6 +1068,15 @@ input[type='checkbox'] {
 
   .terms-group:last-child {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Where the page scrolls: reading on in the contract leaves the money as tall as it was, and in view. */
+@media (min-width: 48em) and (max-width: 63.99em), (min-width: 48em) and (max-height: 39.99em) {
+  .frame-panels:has(> .frame-paper details[open]) > .frame-money {
+    position: sticky;
+    top: 8px;
+    align-self: start;
   }
 }
 
@@ -1153,5 +1155,100 @@ input[type='checkbox'] {
 
   [class*='hatch-'] {
     --hatch: CanvasText;
+  }
+}
+
+/*
+ * A computer: every page is one steady screen. The panels are equally tall on every page and at every
+ * step, and give way first in a lower window. A longer explanation scrolls inside its own panel, so
+ * nothing else moves. A phone, an upright tablet and a very low window scroll as a page.
+ */
+@media (min-width: 64em) and (min-height: 40em) {
+  .frame {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .frame-top,
+  .frame-footer,
+  .frame-main > * {
+    flex: none;
+  }
+
+  .frame-top {
+    padding-block: 0;
+  }
+
+  .frame-main {
+    flex: 1;
+    gap: 16px;
+    min-height: 0;
+    padding: 0 0 8px;
+  }
+
+  .frame-lower {
+    gap: 16px;
+  }
+
+  .frame-main > .frame-panels {
+    flex: 0 1 34.5rem;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 12rem;
+  }
+
+  .frame-main > .frame-panels > .frame-panel {
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* A shade at an edge that has more behind it. The white covers move with the words, and hide it at the end. */
+    background:
+      linear-gradient(var(--paper) 30%, transparent) top / 100% 40px no-repeat local,
+      linear-gradient(transparent, var(--paper) 70%) bottom / 100% 40px no-repeat local,
+      linear-gradient(var(--edge), transparent) top / 100% 12px no-repeat scroll,
+      linear-gradient(transparent, var(--edge)) bottom / 100% 12px no-repeat scroll,
+      var(--paper);
+  }
+
+  .frame-footer {
+    padding: 8px 0 12px;
+  }
+}
+
+/* A laptop window under 900 px: tighter, so all of it still fits at 1280 by 720. */
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 55.99em) {
+  .frame-main,
+  .frame-lower {
+    gap: 12px;
+  }
+
+  .frame-main {
+    padding-bottom: 4px;
+  }
+
+  .frame-main > .frame-panels > .frame-panel {
+    gap: 12px;
+    padding-block: 16px;
+  }
+
+  .frame-footer {
+    padding: 4px 0 8px;
+  }
+}
+
+/* What a small laptop has left under the browser's own bars: every text one size smaller. */
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 44.99em) {
+  :root {
+    --text-small: 0.875rem;
+    --text: 1rem;
+    --text-large: 1.125rem;
+    --text-title: 1.75rem;
+    --text-amount: 2.5rem;
+  }
+
+  .frame-main > .frame-panels > .frame-panel {
+    padding-block: 12px 8px;
   }
 }

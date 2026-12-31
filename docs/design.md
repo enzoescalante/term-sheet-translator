@@ -69,7 +69,9 @@ After a change to a term, the phrase behind it lights up. "Reset to the lesson d
 
 ## Look and behavior
 
-- In the sandbox on a wide window, the terms sit in three columns under the contract and the money, where a lesson has its slider. They stay at the foot of the window while the panels scroll.
+- On a computer, every page is one steady screen. Nothing scrolls when it opens, and the main button of a lesson stays in one place. A longer text that the visitor opens, such as the full clause, scrolls inside its own panel. Phones, upright tablets and very low windows scroll as a page.
+- On a steady screen, About shows one part at a time, beside a list of all of them.
+- In the sandbox on a wide window, the terms sit in three columns under the contract and the money, where a lesson has its slider.
 - Contract language sits beside the money. On a phone it sits above, except where the question or the controls need to come first.
 - A yellow highlight marks the phrase that caused a change, and is used for nothing else.
 - Every control works by keyboard and by tap, without dragging. Color is never the only signal.

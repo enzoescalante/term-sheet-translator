@@ -221,7 +221,7 @@ test.describe('the payout lesson', () => {
     }
   });
 
-  test('fits the question in the first view of a laptop, with no empty room above it', async ({ page }, info) => {
+  test('fits the question in the first view of a laptop', async ({ page }, info) => {
     test.skip(info.project.name === 'phone');
     test.slow();
     // Browsers draw the same letters at slightly different widths, so one more line may wrap.
@@ -235,14 +235,6 @@ test.describe('the payout lesson', () => {
         await expect(page.locator('.main-button'), `lesson ${id} at ${height}`).toBeInViewport({ ratio: 1 });
         // The words fit. A little of the tap area below them may not.
         await expect(page.getByRole('button', { name: "I'm not sure, show me" })).toBeInViewport({ ratio: 0.75 });
-        // The panels are as tall as the fuller of the two, and no taller.
-        const spare = await page.locator('.frame-panel').evaluateAll((all) =>
-          all.map((el) => {
-            const inside = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom);
-            return inside - Math.max(...[...el.children].map((child) => child.getBoundingClientRect().bottom));
-          }),
-        );
-        expect(Math.min(...spare), `lesson ${id} at ${height}: ${spare}`).toBeLessThanOrEqual(2);
       }
     }
   });

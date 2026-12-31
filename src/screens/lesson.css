@@ -314,25 +314,90 @@
   }
 }
 
-/* A laptop window under 800 px: tighter, so the slider is in the first view of 1280 by 720,
-   also where a browser draws the letters a little wider and one more line wraps. */
-@media (min-width: 64em) and (max-height: 49.99em) {
-  .lesson .frame-main,
+/* One steady screen: the panels and the main button are in the same place at every step. */
+@media (min-width: 64em) and (min-height: 40em) {
+  .lesson .frame-main > .frame-panels > .frame-panel {
+    min-height: 0;
+  }
+
+  /* As tall as the question, which has the most to hold. */
   .lesson .frame-lower {
-    gap: 16px;
+    min-height: 104px;
   }
 
-  .lesson .frame-top {
-    padding-block: 0;
+  .lesson .guess label {
+    padding-bottom: 0;
   }
 
-  .lesson .frame-main {
-    padding-top: 0;
+  /* The second choice goes under the main button. */
+  .lesson .frame-second {
+    grid-area: 1 / 2;
+    align-self: end;
+    justify-self: center;
+  }
+}
+
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 55.99em) {
+  /* The story is two long lines beside the title, not three short ones. */
+  .lesson .frame-intro {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .lesson .frame-intro p {
+    max-width: none;
   }
 
   .lesson .frame-panel {
-    gap: 12px;
-    min-height: calc(var(--panel) - 16px);
-    padding-block: 16px;
+    padding-inline: 24px;
+  }
+
+  .lesson .clause-excerpt {
+    line-height: 1.5;
+  }
+
+  .lesson .lesson-words {
+    margin-top: -12px;
+  }
+
+  /* Read one step earlier. The reasons need the room. */
+  .lesson .frame-paper:has(.lesson-why) .clause-replaced {
+    display: none;
+  }
+
+  .lesson .lesson-why,
+  .lesson .lesson-why ol {
+    gap: 4px;
+  }
+
+  .lesson .frame-main > .frame-panels > .frame-paper:has(.lesson-why) {
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  /* The list of words stays where it was, though the gap above it is smaller. */
+  .lesson .frame-paper:has(.lesson-why) .lesson-words {
+    margin-top: -8px;
+  }
+
+  .lesson .payout-scale {
+    margin-top: 8px;
+  }
+
+  .lesson .payout-everyone {
+    margin-top: 8px;
+  }
+}
+
+/* A small laptop, or a tablet turned on its side: the question takes four lines, and so do the reasons. */
+@media (min-width: 64em) and (max-width: 74.99em) and (min-height: 40em) {
+  .lesson .frame-lower {
+    min-height: 110px;
+  }
+}
+
+@media (min-width: 64em) and (max-width: 74.99em) and (min-height: 40em) and (max-height: 55.99em) {
+  .lesson .lesson-why {
+    font-size: var(--text-small);
   }
 }

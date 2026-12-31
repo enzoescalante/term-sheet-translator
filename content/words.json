@@ -281,6 +281,7 @@
     "sandbox.lower": "Lower",
     "sandbox.higher": "Raise",
     "sandbox.reset": "Reset to the lesson deal",
+    "sandbox.noPoolShort": "No pool",
     "sandbox.noPoolNote": "There is no new pool, so nobody has to make room.",
     "sandbox.salePriceNote": "The sale price is not a contract term. The contract decides how it is split.",
     "sandbox.start": "This is the deal from the lessons.",
