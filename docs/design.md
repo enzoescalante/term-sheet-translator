@@ -78,7 +78,7 @@ After a change to a term, the phrase behind it lights up. "Reset to the lesson d
 - Only the sample deal. There is no field for a real company and no upload.
 - Every screen says: "A teaching example with a made-up company. Not legal advice."
 - Sample clauses are written for this project, not copied from official forms. Each links to its official form and shows the date that form was last checked.
-- No accounts, cookies, tracking, or requests to other sites while the page runs.
+- No accounts. The site's own code sets no cookies, does no tracking, and makes no requests to other sites while the page runs. The live site's host, Netlify, adds a badge that is not part of this code.
 - Out of scope: anti-dilution, board control, vesting, pro rata rights, multiple SAFEs, saved progress, and AI answers.
 
 ## License

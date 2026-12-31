@@ -1,6 +1,6 @@
 # Security
 
-Term Sheet Translator is a static teaching site. It has no server of its own, accounts, forms or cookies. It does not collect what a visitor does, and the page makes no requests to other sites while it runs.
+Term Sheet Translator is a static teaching site. It has no server of its own, accounts, forms or cookies. It does not collect what a visitor does, and its own code makes no requests to other sites while it runs. The live site's host, Netlify, adds a badge that is not part of this code.
 
 ## Report a problem
 

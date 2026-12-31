@@ -2,7 +2,7 @@
 
 **A free website that shows first-time founders how one phrase in a financing contract changes who gets paid.**
 
-No sign-in, no cookies, no tracking. It works on a phone or a computer.
+No sign-in, and it works on a phone or a computer. The site's own code sets no cookies and does no tracking. Its host, Netlify, adds a badge that is not part of this code.
 
 **[Open the site](https://term-sheet-translator.netlify.app)**
 
