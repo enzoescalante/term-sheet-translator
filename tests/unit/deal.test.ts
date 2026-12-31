@@ -3,7 +3,7 @@ import * as fc from 'fast-check';
 import { formatGap, formatPct, formatShares, formatSplit } from '../../src/deal/format.ts';
 import { ownership } from '../../src/deal/ownership.ts';
 import { payout } from '../../src/deal/payout.ts';
-import { HOLDERS, LESSON_DEAL, type DealTerms, type PerHolder } from '../../src/deal/types.ts';
+import { FIXED, HOLDERS, LESSON_DEAL, type DealTerms, type PerHolder } from '../../src/deal/types.ts';
 
 const deal = (o: Partial<DealTerms> = {}): DealTerms => ({ ...LESSON_DEAL, ...o });
 
@@ -13,11 +13,21 @@ function near(actual: PerHolder, expected: number[]) {
 
 const sum = (v: PerHolder) => HOLDERS.reduce((total, h) => total + v[h], 0);
 
+/**
+ * Any number in the range. `fc.double` alone mostly picks numbers very close to zero, so half of
+ * these are spread evenly, in steps of $1 (or a millionth of a percentage point).
+ */
+const anywhere = (min: number, max: number) =>
+  fc.oneof(
+    fc.integer({ min: min * 1e6, max: max * 1e6 }).map((n) => n / 1e6),
+    fc.double({ min, max, noNaN: true }),
+  );
+
 /** Any deal the sandbox controls can produce. */
-const sandboxDeal = (salePriceM: fc.Arbitrary<number> = fc.double({ min: 0, max: 100, noNaN: true })) =>
+const sandboxDeal = (salePriceM: fc.Arbitrary<number> = anywhere(0, 100)) =>
   fc.record<DealTerms>({
-    safeCapM: fc.option(fc.double({ min: 4, max: 20, noNaN: true }), { nil: null }),
-    poolPct: fc.double({ min: 0, max: 20, noNaN: true }),
+    safeCapM: fc.option(anywhere(4, 20), { nil: null }),
+    poolPct: anywhere(0, 20),
     poolAbsorbedBy: fc.constantFrom('existing', 'everyone'),
     preferenceMultiple: fc.constantFrom(1, 2),
     participating: fc.boolean(),
@@ -64,8 +74,8 @@ test.each([25, 40, 100])('participation costs founders $3.675M at $%sM', (salePr
   expect(f(false) - f(true)).toBeCloseTo(3.675, 9);
 });
 
-test('any allowed deal pays out exactly the sale price, never negative', () => {
-  fc.assert(
+test('any allowed deal pays out exactly the sale price, never negative', async () => {
+  await fc.assert(
     fc.property(sandboxDeal(), (t) => {
       const { usdM } = payout(t);
       for (const h of HOLDERS) {
@@ -78,9 +88,9 @@ test('any allowed deal pays out exactly the sale price, never negative', () => {
   );
 });
 
-test('printed amounts add up to the sale price for any allowed deal', () => {
+test('printed amounts add up to the sale price for any allowed deal', async () => {
   const wholeCents = fc.integer({ min: 0, max: 10000 }).map((c) => c / 100);
-  fc.assert(
+  await fc.assert(
     fc.property(sandboxDeal(wholeCents), (t) => {
       const shown = formatSplit(payout(t).usdM, t.salePriceM);
       let cents = 0;
@@ -94,8 +104,8 @@ test('printed amounts add up to the sale price for any allowed deal', () => {
   );
 });
 
-test('printed ownership adds up to 100% for any allowed deal', () => {
-  fc.assert(
+test('printed ownership adds up to 100% for any allowed deal', async () => {
+  await fc.assert(
     fc.property(sandboxDeal(), (t) => {
       const { pct } = ownership(t);
       const shown = formatShares(pct);
@@ -111,14 +121,99 @@ test('printed ownership adds up to 100% for any allowed deal', () => {
   );
 });
 
-test('participating never pays founders more than non-participating', () => {
-  fc.assert(
+test('participating never pays founders more than non-participating', async () => {
+  await fc.assert(
     fc.property(sandboxDeal(), (t) => {
       const founders = (participating: boolean) => payout({ ...t, participating }).usdM.founders;
       expect(founders(true)).toBeLessThanOrEqual(founders(false) + 1e-9);
     }),
     { numRuns: 2000 },
   );
+});
+
+/** Room for the last digits of floating-point math, in $M or percentage points. */
+const NOISE = 1e-9;
+
+test('raising the sale price never lowers what any holder is paid', async () => {
+  await fc.assert(
+    fc.property(sandboxDeal(), anywhere(0, 100), (t, other) => {
+      const lower = payout({ ...t, salePriceM: Math.min(t.salePriceM, other) }).usdM;
+      const higher = payout({ ...t, salePriceM: Math.max(t.salePriceM, other) }).usdM;
+      for (const h of HOLDERS) expect(higher[h], h).toBeGreaterThanOrEqual(lower[h] - NOISE);
+    }),
+    { numRuns: 2000 },
+  );
+});
+
+test("lowering the SAFE cap never raises the founders' ownership or lowers the SAFE investor's", async () => {
+  await fc.assert(
+    fc.property(sandboxDeal(), sandboxDeal(), (t, { safeCapM: other }) => {
+      // No cap at all is the highest cap there is.
+      const [low, high] = [t.safeCapM, other].sort((a, b) => (a ?? Infinity) - (b ?? Infinity));
+      const withLow = ownership({ ...t, safeCapM: low! }).pct;
+      const withHigh = ownership({ ...t, safeCapM: high! }).pct;
+      expect(withLow.founders).toBeLessThanOrEqual(withHigh.founders + NOISE);
+      expect(withLow.safe).toBeGreaterThanOrEqual(withHigh.safe - NOISE);
+    }),
+    { numRuns: 2000 },
+  );
+});
+
+test('going from a 1x to a 2x preference never raises what the founders are paid', async () => {
+  await fc.assert(
+    fc.property(sandboxDeal(), (t) => {
+      const founders = (preferenceMultiple: 1 | 2) => payout({ ...t, preferenceMultiple }).usdM.founders;
+      expect(founders(2)).toBeLessThanOrEqual(founders(1) + NOISE);
+    }),
+    { numRuns: 2000 },
+  );
+});
+
+test('when non-participating, neither investor gains by switching its own choice', async () => {
+  const INVESTORS = ['safe', 'seriesA'] as const;
+  type Investor = (typeof INVESTORS)[number];
+
+  /** Worked out here from the rules, so that the test does not lean on the code it checks. */
+  function paidWhen(t: DealTerms, converts: Record<Investor, boolean>): PerHolder {
+    const { pct } = ownership(t);
+    const owed = {
+      safe: converts.safe ? 0 : FIXED.safeM * t.preferenceMultiple,
+      seriesA: converts.seriesA ? 0 : FIXED.seriesAM * t.preferenceMultiple,
+    };
+    const owedM = owed.safe + owed.seriesA;
+    // If the money runs short, each preference is paid in the same proportion.
+    const part = owedM > t.salePriceM ? t.salePriceM / owedM : 1;
+    const leftM = Math.max(0, t.salePriceM - owedM);
+    const sharing = pct.founders + pct.team + (converts.safe ? pct.safe : 0) + (converts.seriesA ? pct.seriesA : 0);
+    const share = (h: keyof PerHolder) => (leftM * pct[h]) / sharing;
+    return {
+      founders: share('founders'),
+      team: share('team'),
+      safe: converts.safe ? share('safe') : owed.safe * part,
+      seriesA: converts.seriesA ? share('seriesA') : owed.seriesA * part,
+    };
+  }
+
+  await fc.assert(
+    fc.property(sandboxDeal(), (deal) => {
+      const t = { ...deal, participating: false };
+      const { usdM, converted } = payout(t);
+      const chosen = { safe: converted.includes('safe'), seriesA: converted.includes('seriesA') };
+      near(usdM, HOLDERS.map((h) => paidWhen(t, chosen)[h]));
+      for (const i of INVESTORS) {
+        const switched = paidWhen(t, { ...chosen, [i]: !chosen[i] });
+        expect(switched[i], i).toBeLessThanOrEqual(usdM[i] + 2 * NOISE);
+      }
+    }),
+    { numRuns: 2000 },
+  );
+});
+
+test('participation does not always pay an investor more', () => {
+  // The Series A investor stops converting and takes its money back first, so less is left to share.
+  const t = deal({ safeCapM: 4, poolPct: 0, salePriceM: 40 });
+  near(payout(t).usdM, [24, 0, 8, 8]);
+  near(payout({ ...t, participating: true }).usdM, [20.4, 0, 7.8, 11.8]);
 });
 
 describe('formatting', () => {
