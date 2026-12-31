@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 /** The width up to which the panels are stacked. tokens.css and main.tsx use the same one. */
 const STACKED = '(max-width: 47.99em)';
 
-/** The width from which the sandbox puts its terms over the panels. sandbox.css uses the same one. */
+/** The width from which the sandbox puts its terms in a row under the panels. sandbox.css uses the same one. */
 const WIDE = '(min-width: 64em)';
 
 function useMedia(media: string): boolean {

@@ -332,32 +332,45 @@ test('a phone leads with the money and the terms, read and tabbed in the order s
   for (let i = 1; i < tops.length; i++) expect(tops[i]!, `stop ${i}`).toBeGreaterThan(tops[i - 1]! - 1);
 });
 
-test('a tablet keeps the contract first, and a wide window leads with the terms, read in the order seen', async ({ page }, info) => {
+test('wider windows keep the contract first, read in the order seen', async ({ page }, info) => {
   test.skip(info.project.name === 'phone');
   await open(page);
-  await page.setViewportSize({ width: 768, height: 1024 });
   const order = () => parts(page).then((all) => all.map(({ name }) => name));
-  await expect.poll(order).toEqual(['title', 'contract', 'money', 'ownership', 'terms', 'reset']);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect.poll(order).toEqual(['title', 'terms', 'reset', 'contract', 'money', 'ownership']);
+  for (const size of [{ width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(order).toEqual(['title', 'contract', 'money', 'ownership', 'terms', 'reset']);
+  }
 });
 
-for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900]] as const) {
-  test(`at ${width} by ${height} every term is in the first view, over two equal halves`, async ({ page }, info) => {
+/** Fails if any of a part is outside the window or behind the terms, which stay at its foot. */
+async function expectClear(page: Page, part: Locator, name: string) {
+  await expect(part, name).toBeInViewport({ ratio: 1 });
+  const bottom = await part.evaluate((el) => el.getBoundingClientRect().bottom);
+  const dock = await page.locator('.frame-lower').evaluate((el) => el.getBoundingClientRect().top);
+  expect(bottom, `${name} ends above the terms`).toBeLessThanOrEqual(dock);
+}
+
+for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1724, 964]] as const) {
+  test(`at ${width} by ${height} every term and what it does is in the first view, under two equal halves`, async ({ page }, info) => {
     test.skip(info.project.name === 'phone');
+    test.slow();
     await page.setViewportSize({ width, height });
     // Browsers draw the same letters at slightly different widths, so one more line may wrap.
     for (const spacing of ['0px', '0.2px']) {
-      await page.goto('about:blank');
-      await open(page);
-      await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
-      // Nothing has to be scrolled to reach a control, or to see what it does.
-      for (const [name, find] of uses) await expect(find(page), `${name} at ${spacing}`).toBeInViewport({ ratio: 1 });
-      await expect(button(page, 'Reset to the lesson deal')).toBeInViewport({ ratio: 1 });
-      await choice(page, 'Participating').check();
-      await expect(phrase(page)).toBeInViewport({ ratio: 1 });
-      await expect(amount(page)).toBeInViewport({ ratio: 1 });
-      await expect(money(page).locator('.payout-list')).toBeInViewport({ ratio: 1 });
+      for (const [name, find, use] of [['nothing', null, null] as const, ...uses]) {
+        await page.goto('about:blank');
+        await open(page);
+        await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
+        if (find) await use(find(page));
+        const at = `after ${name} at ${spacing}`;
+        for (const [other, control] of uses) await expect(control(page), `${other} ${at}`).toBeInViewport({ ratio: 1 });
+        await expect(button(page, 'Reset to the lesson deal'), at).toBeInViewport({ ratio: 1 });
+        await expectClear(page, phrase(page), `phrase ${at}`);
+        await expectClear(page, amount(page), `amount ${at}`);
+        await expectClear(page, money(page).locator('.payout-list'), `amounts ${at}`);
+        await expectClear(page, page.locator('.clause summary'), `full clause ${at}`);
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+      }
 
       const { terms, paper, cash } = await page.evaluate(() => {
         const box = (part: string) => {
@@ -372,7 +385,6 @@ for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900]] as const) 
       expect(paper.wide).toBeCloseTo(cash.wide, 0);
       expect(paper.top).toBeCloseTo(cash.top, 0);
       expect(paper.bottom).toBeCloseTo(cash.bottom, 0);
-      expect(paper.top).toBeGreaterThan(terms.bottom);
       // Two choices share a row, and no two controls touch.
       const [a, b] = await page.locator('.choices').last().locator('.choice').evaluateAll((all) => all.map((el) => el.getBoundingClientRect()));
       expect(a!.top).toBe(b!.top);
@@ -382,29 +394,57 @@ for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900]] as const) 
   });
 }
 
-test('at 1440 by 900 the whole sandbox fits, so nothing scrolls', async ({ page }, info) => {
+test('on a common desktop window nothing is behind the terms, and nothing scrolls', async ({ page }, info) => {
   test.skip(info.project.name === 'phone');
-  await open(page);
-  await choice(page, 'Participating').check();
-  for (const part of ['.sandbox-owns', '.frame-paper', '.frame-money']) {
-    const bottom = await page.locator(part).evaluate((el) => el.getBoundingClientRect().bottom);
-    expect(bottom, part).toBeLessThanOrEqual(900);
+  for (const [width, height] of [[1440, 900], [1724, 964]] as const) {
+    for (const [name, find, use] of uses) {
+      await page.goto('about:blank');
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await use(find(page));
+      for (const part of ['.frame-paper', '.frame-money']) await expectClear(page, page.locator(part), `${part} after ${name} at ${width}`);
+      if (height < 960) continue;
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), name).toBe(0);
+      await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 1 });
+    }
   }
 });
 
-test('the terms never move when a term is changed', async ({ page }, info) => {
+test('the terms never move when a term is changed, and stay in view while the full clause is read', async ({ page }, info) => {
   test.skip(info.project.name === 'phone');
-  for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
+  test.slow();
+  for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { width: 1724, height: 964 }, { width: 1440, height: 1200 }, { width: 1024, height: 1366 }]) {
     await page.goto('about:blank');
     await page.setViewportSize(size);
     await open(page);
     const tops = () => page.locator('.field, .main-button').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
     const before = await tops();
+    const at = `${size.width} by ${size.height}`;
     for (const [name, find, use] of uses) {
       await use(find(page));
-      expect(await tops(), `${name} at ${size.width}`).toEqual(before);
+      expect(await tops(), `${name} at ${at}`).toEqual(before);
     }
+    // The whole clause can be read above them, down to its last line and the official form.
+    await page.locator('.clause summary').click();
+    const link = page.locator('.clause-source a');
+    await link.focus();
+    await expectClear(page, link, `official form at ${at}`);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expectClear(page, page.locator('.frame-paper > p').last(), `last line at ${at}`);
+    // The money comes along, so its bar is beside the last words of the clause.
+    await expectClear(page, money(page).locator('.payout-track'), `bar at ${at}`);
+    for (const [name, find] of uses) await expect(find(page), `${name} at ${at}`).toBeInViewport({ ratio: 1 });
+    // The page can end on a fraction of a pixel.
+    await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 0.95 });
   }
+});
+
+test('in a very low window the terms follow the panels, so they never cover them', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await open(page);
+  const [dock, panels] = await page.evaluate(() => ['.frame-lower', '.frame-panels'].map((part) => document.querySelector(part)!.getBoundingClientRect()));
+  expect(dock!.top).toBeGreaterThanOrEqual(panels!.bottom);
 });
 
 test('turning the device keeps the terms and the focus', async ({ page }) => {

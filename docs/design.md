@@ -69,7 +69,7 @@ After a change to a term, the phrase behind it lights up. "Reset to the lesson d
 
 ## Look and behavior
 
-- In the sandbox on a wide window, the terms run across the top in three columns, over the contract and the money. Everything scrolls together.
+- In the sandbox on a wide window, the terms sit in three columns under the contract and the money, where a lesson has its slider. They stay at the foot of the window while the panels scroll.
 - Contract language sits beside the money. On a phone it sits above, except where the question or the controls need to come first.
 - A yellow highlight marks the phrase that caused a change, and is used for nothing else.
 - Every control works by keyboard and by tap, without dragging. Color is never the only signal.

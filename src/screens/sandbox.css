@@ -215,8 +215,8 @@
 }
 
 /*
- * A wide window: the terms run across the top in three even columns, over the contract and the money
- * as two equal halves. Everything scrolls together, and a change shows right under the terms.
+ * A wide window: the contract and the money are two equal halves, with the terms under them in three
+ * even columns, where a lesson has its slider. The terms stay at the foot of the window.
  */
 @media (min-width: 64em) {
   .sandbox .frame-top {
@@ -333,17 +333,43 @@
     z-index: 1;
   }
 
-  /* Reset closes the third column, in the middle of the last row. */
-  .sandbox .frame-lower {
-    position: relative;
+  /* As tall as the longest clause makes them, so the terms below stay put when another one comes in. */
+  .sandbox .frame-panels {
+    min-height: 33rem;
   }
 
+  /* A little wider than the panels, to cover the ring around a link that scrolls behind it. */
+  .sandbox .frame-lower {
+    position: relative;
+    margin-inline: -8px;
+    padding: 8px;
+    background: var(--page);
+  }
+
+  .sandbox .frame-lower::before {
+    content: '';
+    position: absolute;
+    inset: 0 8px auto;
+    height: 1px;
+    background: var(--edge);
+  }
+
+  .sandbox .frame-main {
+    padding-bottom: 0;
+  }
+
+  .sandbox .frame-footer {
+    padding: 0 0 24px;
+    border-top: 0;
+  }
+
+  /* Reset closes the third column, in the middle of the last row. */
   .sandbox .frame-action {
     position: absolute;
-    right: 0;
-    bottom: calc((4.2rem - 48px) / 2);
+    right: 8px;
+    bottom: calc((4.2rem - 48px) / 2 + 8px);
     display: block;
-    width: calc((100% - 48px) / 3);
+    width: calc((100% - 16px - 48px) / 3);
   }
 
   .sandbox .main-button {
@@ -382,6 +408,11 @@
     text-wrap: balance;
   }
 
+  /* Leaves the longest name and a four-digit amount on one line, also in slightly wider letters. */
+  .sandbox .payout:not(.payout-compact) .payout-list {
+    column-gap: 16px;
+  }
+
   /* All four on one line. */
   .sandbox-owns ul {
     display: flex;
@@ -399,12 +430,16 @@
 
 /* A small laptop, or a tablet turned on its side: the longest note and the longest answers get more room. */
 @media (min-width: 64em) and (max-width: 74.99em) {
+  .sandbox .frame-panels {
+    min-height: 38rem;
+  }
+
   .sandbox .terms {
     grid-template-columns: 25fr 32fr 34fr;
   }
 
   .sandbox .frame-action {
-    width: calc((100% - 48px) * 34 / 91);
+    width: calc((100% - 16px - 48px) * 34 / 91);
   }
 
   /* One under the other, so that each amount stays on the line of its name. */
@@ -423,15 +458,56 @@
   }
 }
 
-/* A laptop window under 800 px: tighter, so all four amounts are in the first view of 1280 by 720. */
+/* The terms stay at the foot of the window while the panels scroll behind them. Not in a very low
+   window, where they would leave no room for the panels. */
+@media (min-width: 64em) and (min-height: 40em) {
+  .sandbox .frame-lower {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+
+  /* A link reached with the Tab key stops above the terms. */
+  .sandbox .frame-panel :is(a, summary) {
+    scroll-margin-block: 16px 22rem;
+  }
+}
+
+/* With room for it, the line at the foot of the page stays too. */
+@media (min-width: 64em) and (min-height: 59em) {
+  .sandbox .frame-lower {
+    bottom: 3rem;
+  }
+
+  .sandbox .frame-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    height: 3rem;
+    padding: 0.5rem 0 0;
+    background: var(--page);
+  }
+}
+
+/* A laptop window under 800 px: tighter, so all four amounts are over the terms at 1280 by 720. */
 @media (min-width: 64em) and (max-height: 49.99em) {
   .sandbox .frame-panel {
     row-gap: 8px;
     padding-block: 12px;
   }
 
+  .sandbox .terms,
+  .sandbox .terms-group {
+    row-gap: 8px;
+  }
+
   .sandbox .payout-name {
     flex-basis: auto;
+  }
+
+  .sandbox .payout-change,
+  .sandbox .payout-change + .payout-scale {
+    margin-top: 4px;
   }
 
   .sandbox .payout-scale {

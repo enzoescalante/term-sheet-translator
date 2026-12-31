@@ -258,7 +258,6 @@ export function Sandbox() {
             {zeroReason && <p>{zeroReason}</p>}
           </div>
         }
-        controlsFirst={isWide}
         controls={
           <>
             <h2 class="sandbox-terms">{ui['sandbox.terms']}</h2>
