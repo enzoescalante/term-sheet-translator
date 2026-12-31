@@ -20,6 +20,12 @@ async function open(page: Page, hash = '#/') {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** Opens one part of About. A computer shows one at a time, a phone all of them under each other. */
+async function choosePart(page: Page, title: string) {
+  if (page.viewportSize()!.width >= 1024) await page.getByRole('tab', { name: title }).click();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+}
+
 /** How much of its track the founders' bar fills, once it has stopped moving. */
 async function filled(page: Page, expected: number) {
   await expect
@@ -188,6 +194,7 @@ test.describe('about', () => {
 
   test('links each clause to its official form, with the date it was checked', async ({ page }) => {
     await open(page, '#/about');
+    await choosePart(page, 'The official forms');
     const rows = page.locator('.about-forms > *');
     await expect(rows).toHaveCount(words.clauses.length);
     for (const [i, clause] of words.clauses.entries()) {
@@ -205,6 +212,7 @@ test.describe('about', () => {
     await expect(main).toContainText('607,824 deals');
     await expect(main).toContainText('Apache 2.0');
     await expect(main).toContainText('CC BY-NC-SA 4.0');
+    await choosePart(page, 'Report a mistake');
     const report = page.getByRole('link', { name: 'Open an issue on GitHub' });
     await expect(report).toHaveAttribute('href', /^https:\/\/github\.com\/[\w-]+\/term-sheet-translator\/issues$/);
   });
@@ -251,8 +259,10 @@ for (const [name, hash] of [
     await page.setViewportSize({ width: 320, height: 640 });
     for (const text of ['100%', '200%']) {
       await page.evaluate((value) => (document.documentElement.style.fontSize = value), text);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, text).toBeLessThanOrEqual(0);
+      // A narrow window gets another layout, a moment after it turns narrow.
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), text)
+        .toBeLessThanOrEqual(0);
     }
     expect(problems).toEqual([]);
   });

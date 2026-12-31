@@ -8,7 +8,7 @@ import { ClauseCard } from '../ui/ClauseCard.tsx';
 import { Frame } from '../ui/Frame.tsx';
 import { PayoutBar } from '../ui/PayoutBar.tsx';
 import { TermControls, type TermLabels } from '../ui/TermControls.tsx';
-import { useStacked } from '../ui/useStacked.ts';
+import { useSmallLaptop, useStacked, useWide } from '../ui/useStacked.ts';
 import { activeClause, fill, ui } from '../words.ts';
 import { CLAUSE_LABELS, forCard, HOLDER_NAMES, moneyGap, NAME, REST, SHORT_HOLDER_NAMES } from './shared.ts';
 import './sandbox.css';
@@ -121,6 +121,9 @@ export function Sandbox() {
   const [changes, setChanges] = useState(0);
   const steady = useSteadyControl();
   const isPhone = useStacked();
+  const isWide = useWide();
+  // Two columns of amounts have no room for the long names here.
+  const isNarrow = useSmallLaptop();
   const saidAside = useRef<string | undefined>(undefined);
 
   const { usdM, text, founderZeroReason } = results(terms);
@@ -173,7 +176,7 @@ export function Sandbox() {
   const bar = {
     values: usdM,
     text,
-    names: HOLDER_NAMES,
+    names: isNarrow ? SHORT_HOLDER_NAMES : HOLDER_NAMES,
     max: terms.salePriceM,
     asks: 'founders',
     outOf: fill(ui['lesson.outOf.usd'], { price: price(terms.salePriceM) }),
@@ -181,7 +184,11 @@ export function Sandbox() {
   } as const;
   const contract = (
     <>
-      {lit && <p class="sandbox-last">{ui['sandbox.phrase']}</p>}
+      {isWide ? (
+        <p class="sandbox-about">{aside ?? (lit && ui['sandbox.phrase'])}</p>
+      ) : (
+        lit && <p class="sandbox-last">{ui['sandbox.phrase']}</p>
+      )}
       <ClauseCard clause={forCard(clause)} lit={lit} labels={CLAUSE_LABELS} />
       <p class="sandbox-plain">{clause.plain}</p>
       <p>{clause.effect}</p>
@@ -258,8 +265,9 @@ export function Sandbox() {
             <h2 class="sandbox-terms">{ui['sandbox.terms']}</h2>
             <TermControls
               terms={terms}
-              notes={notes}
-              poolChoiceOff={noPool}
+              // On a wide window the notes are in the contract panel, so nothing moves when one comes.
+              notes={isWide ? {} : notes}
+              poolChoiceOff={noPool && isWide ? ui['sandbox.noPoolShort'] : noPool}
               quietNotes
               labels={LABELS}
               money={price}

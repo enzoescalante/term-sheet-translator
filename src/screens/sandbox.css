@@ -142,8 +142,8 @@
   }
 }
 
-/* The controls sit beside the panels, and the panels stay in view while the controls scroll. */
-@media (min-width: 48em) {
+/* A tablet held upright: the controls sit beside the panels, which stay in view while the controls scroll. */
+@media (min-width: 48em) and (max-width: 63.99em) {
   .sandbox .frame-main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 304px;
@@ -214,25 +214,304 @@
   }
 }
 
+/*
+ * A wide window: the contract and the money are two equal halves, with the terms under them in three
+ * even columns, where a lesson has its slider.
+ */
 @media (min-width: 64em) {
-  /* Room for two lines, so the amount below stays put when the sentence gets longer. */
-  .sandbox-summary {
-    min-height: 3em;
+  .sandbox .frame-intro {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
   }
 
-  .sandbox .frame-panels {
+  /* The columns speak for themselves. The title stays for screen readers. */
+  .sandbox-terms {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Down each column, as they are read: the numbers, the pool, then the rights at a sale. */
+  .sandbox .terms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 24px;
+  }
+
+  .sandbox .terms-wide,
+  .sandbox .terms-group:last-child {
+    grid-column: auto;
+  }
+
+  .sandbox .terms-group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .sandbox .terms-wide {
+    grid-area: 1 / 1;
+  }
+
+  .sandbox .terms-wide + .terms-group {
+    grid-area: 2 / 1;
+  }
+
+  .sandbox .terms-group ~ .terms-group {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .sandbox .terms-group:last-child {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+
+  /* On the line of the label, between it and the cap. As tall as a finger needs, it reaches a little
+     over and under that line. */
+  .sandbox .field {
+    position: relative;
+  }
+
+  .sandbox .check {
+    position: absolute;
+    top: calc((1.5 * var(--text) - 44px) / 2);
+    right: 3.5rem;
+  }
+
+  /* The ticked box says it. */
+  .sandbox .field:has(> .check :checked) .field-value {
+    visibility: hidden;
+  }
+
+  /* Why a question is off, where a slider has its value. */
+  .sandbox .field-note {
+    position: absolute;
+    top: 0;
+    right: 0;
+    line-height: calc(1.5 * var(--text));
+  }
+
+  /* Inside a group of answers, the top is under the question. */
+  .sandbox fieldset > .field-note {
+    top: auto;
+    bottom: 100%;
+  }
+
+  /* Two answers share a row, joined like the switch on Home. */
+  .sandbox .choices {
+    grid-template-columns: 1fr auto;
+    gap: 0;
+  }
+
+  .sandbox .choice {
+    position: relative;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: var(--text-small);
+  }
+
+  .sandbox .choice:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+
+  .sandbox .choice:last-child {
+    margin-left: -1px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .sandbox .choice:has(:checked) {
+    z-index: 1;
+  }
+
+  /* Reset ends the third column, on the line at the foot of the page. */
+  .sandbox .frame-lower {
+    position: relative;
+  }
+
+  .sandbox .frame-action {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: block;
+    width: calc((100% - 48px) / 3);
+  }
+
+  .sandbox .main-button {
+    width: 100%;
+    min-height: 44px;
+    padding-block: 4px;
+  }
+
+  .sandbox .frame-main {
+    padding-bottom: 0;
+  }
+
+  .sandbox .frame-footer {
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  /* What the numbers mean, and what the phrase is, share the row of the title. */
+  .sandbox .frame-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 12px 24px;
+    padding: 16px 24px;
+  }
+
+  .sandbox .frame-panel > * {
+    grid-column: 1 / -1;
+  }
+
+  .sandbox .frame-panel > h2 {
+    grid-area: 1 / 1;
+  }
+
+  /* Room for two lines, so what is below stays put when the words get longer. */
+  .sandbox .frame-panel > :is(.sandbox-about, .sandbox-summary) {
+    grid-area: 1 / 2;
+    max-width: none;
+    min-height: 3em;
+    font-size: var(--text-small);
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  /* Leaves the longest name and a four-digit amount on one line, also in slightly wider letters. */
+  .sandbox .payout:not(.payout-compact) .payout-list {
+    column-gap: 12px;
+  }
+
+  .sandbox .payout:not(.payout-compact) .payout-list li {
+    column-gap: 4px;
+  }
+
+  /* All four on one line. */
+  .sandbox-owns ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+}
+
+/* The answers are even halves where the longest one fits in half a column. */
+@media (min-width: 80em) {
+  .sandbox .choices {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* A small laptop: every pixel goes to the words. */
+/* A small laptop, or a tablet turned on its side: smaller labels, and more room for the longest
+   question and answers. */
 @media (min-width: 64em) and (max-width: 74.99em) {
-  .sandbox .frame-main {
-    grid-template-columns: minmax(0, 1fr) 288px;
-    column-gap: 16px;
+  .sandbox .terms {
+    grid-template-columns: 28fr 31fr 33fr;
+  }
+
+  .sandbox .terms :is(legend, .field-head) {
+    font-size: var(--text-small);
+  }
+
+  .sandbox .frame-action {
+    width: calc((100% - 48px) * 33 / 92);
   }
 
   .sandbox .frame-panel {
-    padding: 16px;
+    padding-inline: 16px;
+  }
+
+  /* Smaller, so that it fits between the label and the cap. */
+  .sandbox .check {
+    right: 3rem;
+    gap: 4px;
+    font-size: var(--text-small);
+  }
+}
+
+/* A lower window: tighter, and what the clause means waits with the full clause. */
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 55.99em) {
+  /* The title moves up beside the name of the site. */
+  .sandbox .frame-main {
+    gap: 8px;
+    margin-top: -44px;
+  }
+
+  .sandbox .frame-intro {
+    height: 44px;
+    margin-inline: 14rem 5rem;
+    pointer-events: none;
+  }
+
+  .sandbox .frame-main > .frame-panels > .frame-panel {
+    row-gap: 8px;
+    padding-block: 12px;
+  }
+
+  .sandbox .clause {
+    gap: 8px;
+  }
+
+  .sandbox .frame-paper:not(:has(details[open])) .sandbox-plain {
+    display: none;
+  }
+
+  .sandbox .terms,
+  .sandbox .terms-group {
+    row-gap: 8px;
+  }
+
+  .sandbox .payout-name {
+    flex-basis: auto;
+  }
+
+  .sandbox .payout-scale {
+    margin-top: 8px;
+  }
+
+  .sandbox .payout-change,
+  .sandbox .payout-change + .payout-scale {
+    margin-top: 4px;
+  }
+
+  .sandbox .payout-everyone {
+    margin-block: 8px 4px;
+  }
+
+  .sandbox .payout-list {
+    margin-top: 4px;
+  }
+
+  .sandbox .payout-list li {
+    padding-block: 2px;
+  }
+
+  .sandbox .frame-money > .sandbox-owns {
+    padding-top: 8px;
+  }
+
+  .sandbox-owns ul {
+    margin-top: 4px;
+  }
+}
+
+/* Lower still: the reason why the founders get nothing takes the longest text there is. */
+@media (min-width: 64em) and (min-height: 40em) and (max-height: 44.99em) {
+  .sandbox .frame-main > .frame-panels > .frame-panel {
+    row-gap: 4px;
+    padding-block: 8px;
+  }
+
+  .sandbox .frame-money > .sandbox-owns {
+    padding-top: 4px;
+  }
+
+  .sandbox .terms,
+  .sandbox .terms-group {
+    row-gap: 4px;
   }
 }

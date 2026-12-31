@@ -42,7 +42,7 @@ const uses: [name: string, control: (page: Page) => Locator, use: (control: Loca
   ['no cap', (page) => page.getByRole('checkbox', { name: 'No cap' }), (control) => control.check()],
   ['pool', (page) => slider(page, 'New option pool'), (control) => control.fill('15')],
   ['who makes room', (page) => choice(page, 'Everyone'), (control) => control.check()],
-  ['preference', (page) => choice(page, '2x, double their money'), (control) => control.check()],
+  ['preference', (page) => choice(page, '2x, double'), (control) => control.check()],
   ['participation', (page) => choice(page, 'Participating'), (control) => control.check()],
 ];
 
@@ -95,7 +95,7 @@ test('always shows the clause in force for the term changed last', async ({ page
   await expect(page.locator('.clause-excerpt')).toContainText(/That count .*does not include the new option pool, which/);
   await slider(page, 'New option pool').fill('0');
   await expect(phrase(page)).toHaveText('No new option pool is created');
-  await choice(page, '2x, double their money').check();
+  await choice(page, '2x, double').check();
   await expect(phrase(page)).toHaveText('equal to 2x the money paid for its shares');
   await page.getByRole('checkbox', { name: 'No cap' }).uncheck();
   await expect(phrase(page)).toHaveText('the $8M valuation cap');
@@ -103,12 +103,14 @@ test('always shows the clause in force for the term changed last', async ({ page
 
 test('the sale price keeps the last clause and says it is not a term', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.frame-controls').getByText(PRICE_NOTE)).toHaveCount(0);
-  await choice(page, '2x, double their money').check();
+  await expect(page.getByText(PRICE_NOTE)).toHaveCount(0);
+  await choice(page, '2x, double').check();
   await slider(page, 'Sale price').fill('20');
   await expect(money(page).getByText('Who gets the $20M', { exact: true })).toBeVisible();
   await expect(phrase(page)).toHaveText('equal to 2x the money paid for its shares');
-  await expect(page.locator('.frame-controls').getByText(PRICE_NOTE)).toBeVisible();
+  // Beside the contract on a wide window, and under the control elsewhere.
+  await expect(page.getByText(PRICE_NOTE)).toHaveCount(1);
+  await expect(page.getByText(PRICE_NOTE)).toBeVisible();
   await expect(money(page).locator('.payout-of')).toHaveText('of $20M');
 });
 
@@ -198,7 +200,8 @@ test('printed ownership adds up to 100%', async ({ page }) => {
 test('says when the cap is too high to matter', async ({ page }) => {
   await open(page);
   const cap = slider(page, 'SAFE valuation cap');
-  const note = page.locator('.frame-controls').getByText(CAP_NOTE);
+  // Under its slider, or on a computer beside the title of the contract.
+  const note = page.locator('.frame-controls, .frame-paper').getByText(CAP_NOTE);
   await cap.fill('17');
   await expect(note).toHaveCount(0);
   await cap.fill('18');
@@ -219,17 +222,18 @@ test('a change too small to print is still named', async ({ page }) => {
   await expect(page.locator('.payout-change')).toHaveText('a little more');
 });
 
-test('without a pool, nobody can be asked to make room', async ({ page }) => {
+test('without a pool, nobody can be asked to make room', async ({ page }, info) => {
   await open(page);
   const who = page.getByRole('group', { name: 'Who makes room for the pool' });
   await expect(choice(page, 'Everyone')).toBeEnabled();
   await slider(page, 'New option pool').fill('0');
   await expect(choice(page, 'Existing holders')).toBeDisabled();
   await expect(choice(page, 'Everyone')).toBeDisabled();
-  await expect(who).toContainText('There is no new pool, so nobody has to make room.');
+  // A computer says it on the line of the question. There the contract panel says the rest.
+  await expect(who).toContainText(info.project.name === 'phone' ? 'There is no new pool, so nobody has to make room.' : 'No pool');
   await slider(page, 'New option pool').fill('5');
   await expect(choice(page, 'Everyone')).toBeEnabled();
-  await expect(who).not.toContainText('There is no new pool');
+  await expect(who).not.toContainText(/no (new )?pool/i);
 });
 
 test('Reset restores the lesson deal and clears the comparison', async ({ page }) => {
@@ -238,7 +242,7 @@ test('Reset restores the lesson deal and clears the comparison', async ({ page }
   await page.getByRole('checkbox', { name: 'No cap' }).check();
   await slider(page, 'New option pool').fill('4');
   await choice(page, 'Everyone').check();
-  await choice(page, '2x, double their money').check();
+  await choice(page, '2x, double').check();
   await choice(page, 'Participating').check();
   await expect(page.locator('.tick-label')).toHaveCount(1);
   await button(page, 'Reset to the lesson deal').click();
@@ -248,14 +252,14 @@ test('Reset restores the lesson deal and clears the comparison', async ({ page }
   await expect(slider(page, 'SAFE valuation cap')).toHaveValue('8');
   await expect(page.getByRole('checkbox', { name: 'No cap' })).not.toBeChecked();
   await expect(slider(page, 'New option pool')).toHaveValue('10');
-  for (const name of ['Existing holders', '1x, their money back', 'Non-participating']) {
+  for (const name of ['Existing holders', '1x, money back', 'Non-participating']) {
     await expect(choice(page, name)).toBeChecked();
   }
   await expect(phrase(page)).toHaveText('the greater of its 1x preference or its as-converted share');
   await expect(page.locator('.tick-label')).toHaveCount(0);
   await expect(page.locator('mark.lit')).toHaveCount(0);
   await expectStart(page);
-  await expect(page.locator('.frame-controls').getByText(PRICE_NOTE)).toHaveCount(0);
+  await expect(page.getByText(PRICE_NOTE)).toHaveCount(0);
 });
 
 test('a screen reader hears one short update for each settled change', async ({ page }) => {
@@ -330,13 +334,123 @@ test('a phone leads with the money and the terms, read and tabbed in the order s
   for (let i = 1; i < tops.length; i++) expect(tops[i]!, `stop ${i}`).toBeGreaterThan(tops[i - 1]! - 1);
 });
 
-test('wider windows keep the contract first', async ({ page }, info) => {
+test('wider windows keep the contract first, read in the order seen', async ({ page }, info) => {
   test.skip(info.project.name === 'phone');
   await open(page);
-  for (const width of [1440, 768]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect((await parts(page)).map(({ name }) => name)).toEqual(['title', 'contract', 'money', 'ownership', 'terms', 'reset']);
+  const order = () => parts(page).then((all) => all.map(({ name }) => name));
+  for (const size of [{ width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(order).toEqual(['title', 'contract', 'money', 'ownership', 'terms', 'reset']);
   }
+});
+
+/** Fails if any of a part is outside the window or behind the terms, which stay at its foot. */
+async function expectClear(page: Page, part: Locator, name: string) {
+  await expect(part, name).toBeInViewport({ ratio: 1 });
+  const bottom = await part.evaluate((el) => el.getBoundingClientRect().bottom);
+  const dock = await page.locator('.frame-lower').evaluate((el) => el.getBoundingClientRect().top);
+  expect(bottom, `${name} ends above the terms`).toBeLessThanOrEqual(dock);
+}
+
+for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1724, 964]] as const) {
+  test(`at ${width} by ${height} every term and what it does is in the first view, under two equal halves`, async ({ page }, info) => {
+    test.skip(info.project.name === 'phone');
+    test.slow();
+    await page.setViewportSize({ width, height });
+    // Browsers draw the same letters at slightly different widths, so one more line may wrap.
+    for (const spacing of ['0px', '0.2px']) {
+      for (const [name, find, use] of [['nothing', null, null] as const, ...uses]) {
+        await page.goto('about:blank');
+        await open(page);
+        await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
+        if (find) await use(find(page));
+        const at = `after ${name} at ${spacing}`;
+        for (const [other, control] of uses) await expect(control(page), `${other} ${at}`).toBeInViewport({ ratio: 1 });
+        await expect(button(page, 'Reset to the lesson deal'), at).toBeInViewport({ ratio: 1 });
+        await expectClear(page, phrase(page), `phrase ${at}`);
+        await expectClear(page, amount(page), `amount ${at}`);
+        await expectClear(page, money(page).locator('.payout-list'), `amounts ${at}`);
+        await expectClear(page, page.locator('.clause summary'), `full clause ${at}`);
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+      }
+
+      const { terms, paper, cash } = await page.evaluate(() => {
+        const box = (part: string) => {
+          const { left, right, top, bottom, width: wide } = document.querySelector(part)!.getBoundingClientRect();
+          return { left, right, top, bottom, wide };
+        };
+        return { terms: box('.terms'), paper: box('.frame-paper'), cash: box('.frame-money') };
+      });
+      // The terms run the full width, and the two panels split it evenly.
+      expect(terms.left).toBeCloseTo(paper.left, 0);
+      expect(terms.right).toBeCloseTo(cash.right, 0);
+      expect(paper.wide).toBeCloseTo(cash.wide, 0);
+      expect(paper.top).toBeCloseTo(cash.top, 0);
+      expect(paper.bottom).toBeCloseTo(cash.bottom, 0);
+      // Two choices share a row, and no two controls touch.
+      const [a, b] = await page.locator('.choices').last().locator('.choice').evaluateAll((all) => all.map((el) => el.getBoundingClientRect()));
+      expect(a!.top).toBe(b!.top);
+      const resetTop = (await button(page, 'Reset to the lesson deal').boundingBox())!.y;
+      expect(resetTop).toBeGreaterThanOrEqual(a!.bottom + 8);
+    }
+  });
+}
+
+test('on a common desktop window nothing is behind the terms, and nothing scrolls', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  test.slow();
+  for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1724, 964]] as const) {
+    for (const [name, find, use] of uses) {
+      await page.goto('about:blank');
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await use(find(page));
+      for (const part of ['.frame-paper', '.frame-money']) await expectClear(page, page.locator(part), `${part} after ${name} at ${width}`);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), name).toBe(0);
+      // Nor is anything hidden inside a panel, whatever was changed.
+      const inside = await page.locator('.frame-panel').evaluateAll((all) => all.map((el) => el.scrollHeight - el.clientHeight));
+      expect(Math.max(...inside), `${name} at ${width} by ${height}`).toBeLessThanOrEqual(1);
+      await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('the terms never move when a term is changed, and stay in view while the full clause is read', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  test.slow();
+  for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }, { width: 1724, height: 964 }, { width: 1440, height: 1200 }, { width: 1024, height: 1366 }]) {
+    await page.goto('about:blank');
+    await page.setViewportSize(size);
+    await open(page);
+    const tops = () => page.locator('.field, .main-button').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    const before = await tops();
+    const at = `${size.width} by ${size.height}`;
+    for (const [name, find, use] of uses) {
+      await use(find(page));
+      expect(await tops(), `${name} at ${at}`).toEqual(before);
+    }
+    // The whole clause can be read above them, down to its last line and the official form.
+    await page.locator('.clause summary').click();
+    const link = page.locator('.clause-source a');
+    await link.focus();
+    await expectClear(page, link, `official form at ${at}`);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), at).toBe(0);
+    await page.locator('.frame-paper').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expectClear(page, page.locator('.frame-paper > p').last(), `last line at ${at}`);
+    // The money stays, so its bar is beside the last words of the clause.
+    await expectClear(page, money(page).locator('.payout-track'), `bar at ${at}`);
+    for (const [name, find] of uses) await expect(find(page), `${name} at ${at}`).toBeInViewport({ ratio: 1 });
+    // The page can end on a fraction of a pixel.
+    await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 0.95 });
+  }
+});
+
+test('in a very low window the terms follow the panels, so they never cover them', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await open(page);
+  const [dock, panels] = await page.evaluate(() => ['.frame-lower', '.frame-panels'].map((part) => document.querySelector(part)!.getBoundingClientRect()));
+  expect(dock!.top).toBeGreaterThanOrEqual(panels!.bottom);
 });
 
 test('turning the device keeps the terms and the focus', async ({ page }) => {
@@ -347,6 +461,11 @@ test('turning the device keeps the terms and the focus', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(amount(page)).toHaveText('$5.51M');
   await expect(choice(page, 'Participating')).toBeFocused();
+  // A tablet turned on its side moves the terms over the panels.
+  for (const size of [{ width: 1024, height: 768 }, { width: 768, height: 1024 }]) {
+    await page.setViewportSize(size);
+    await expect(choice(page, 'Participating')).toBeFocused();
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.frame-paper')).toHaveCount(1);
   await expect(amount(page)).toHaveText('$5.51M');

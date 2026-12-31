@@ -1,5 +1,5 @@
-import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren, RefObject } from 'preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import './tokens.css';
 
 export interface FrameProps {
@@ -79,6 +79,32 @@ function usePinned(on: boolean) {
   return { money, controls, bar, shown };
 }
 
+/**
+ * One of the two panels. On a steady screen a long text scrolls inside it. It takes the focus only then,
+ * so that the arrow keys can scroll it, and is no extra stop for the Tab key otherwise.
+ */
+function Panel({ kind, label, panel, children }: { kind: string; label?: string; panel?: RefObject<HTMLElement | null>; children: ComponentChildren }) {
+  const own = useRef<HTMLElement>(null);
+  const ref: RefObject<HTMLElement | null> = panel ?? own;
+  const title = useId();
+  const [scrolls, setScrolls] = useState(false);
+
+  // After every change of its contents, because what is in it may be new.
+  useEffect(() => {
+    const el = ref.current!;
+    const sizes = new ResizeObserver(() => setScrolls(el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY === 'auto'));
+    for (const part of [el, ...el.children]) sizes.observe(part);
+    return () => sizes.disconnect();
+  });
+
+  return (
+    <section class={`frame-panel ${kind}`} ref={ref} aria-labelledby={title} tabIndex={scrolls ? 0 : undefined}>
+      <h2 id={title}>{label}</h2>
+      {children}
+    </section>
+  );
+}
+
 export function Frame(props: FrameProps) {
   const { name, progress, skip, heading, intro, lead, paper, money, pinned, controls, takeaway, main, second } = props;
   const pin = usePinned(Boolean(pinned));
@@ -112,16 +138,14 @@ export function Frame(props: FrameProps) {
         {(paper || money) && (
           <div class="frame-panels">
             {paper && (
-              <section class="frame-panel frame-paper">
-                <h2>{props.paperLabel}</h2>
+              <Panel kind="frame-paper" label={props.paperLabel}>
                 {paper}
-              </section>
+              </Panel>
             )}
             {money && (
-              <section class="frame-panel frame-money" ref={pin.money}>
-                <h2>{props.moneyLabel}</h2>
+              <Panel kind="frame-money" label={props.moneyLabel} panel={pin.money}>
                 {money}
-              </section>
+              </Panel>
             )}
           </div>
         )}
