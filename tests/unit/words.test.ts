@@ -75,6 +75,21 @@ describe('the words', () => {
     expect(terms(3)).toEqual(['Preferred stock', 'Common stock', '1x preference', 'As-converted share', 'Participating']);
   });
 
+  test('no lesson defines a word twice on its first step', () => {
+    // The setup is read first, on every screen, so the contract panel does not say it again.
+    const onScreen = (id: 1 | 2 | 3) => {
+      const clause = clauses.find((c) => c.id === lessons[id].clauseId)!;
+      return [
+        lessons[id].setup,
+        lessons[id].document ?? ui[`common.document.${clause.document}`],
+        lessons[id].plain ?? clause.plain,
+      ].join(' ');
+    };
+    expect(onScreen(1).match(/shares later/g)).toHaveLength(1);
+    expect(onScreen(2).match(/set aside for the team/g)).toHaveLength(1);
+    expect(onScreen(3).match(/paid in/g)).toHaveLength(1);
+  });
+
   test('feedback never says the visitor was wrong', () => {
     const feedback = Object.entries(ui).filter(([key]) => key.startsWith('lesson.'));
     expect(feedback.filter(([, text]) => /wrong|incorrect/i.test(text))).toEqual([]);

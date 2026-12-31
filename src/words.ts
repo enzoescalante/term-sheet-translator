@@ -19,6 +19,10 @@ export interface LessonWords {
   id: 1 | 2 | 3;
   clauseId: ClauseId;
   setup: string;
+  /** Where the clause comes from, in place of the usual line, if the setup has explained that document. */
+  document?: string;
+  /** What the clause means, in place of its own `plain`, if the setup has explained part of it. */
+  plain?: string;
   known: string;
   question: string;
   why: string;

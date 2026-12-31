@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { formatGap, formatSplit } from '../deal/format.ts';
+import { formatSplit } from '../deal/format.ts';
 import { payout } from '../deal/payout.ts';
 import { LESSON_DEAL } from '../deal/types.ts';
 import { go, toHash, type LessonId } from '../route.ts';
@@ -8,7 +8,7 @@ import { Frame } from '../ui/Frame.tsx';
 import { PayoutBar } from '../ui/PayoutBar.tsx';
 import { useStacked } from '../ui/useStacked.ts';
 import { activeClause, fill, ui } from '../words.ts';
-import { CLAUSE_LABELS, forCard, HOLDER_NAMES } from './shared.ts';
+import { CLAUSE_LABELS, forCard, HOLDER_NAMES, moneyGap } from './shared.ts';
 import './pages.css';
 
 const LESSONS: readonly LessonId[] = [1, 2, 3];
@@ -26,7 +26,7 @@ function version(participating: boolean) {
 const VERSIONS = { no: version(false), yes: version(true) };
 /** The longer of the two excerpts, so the switch never moves what is below the contract. */
 const ROOM = [excerpt(VERSIONS.no.clause), excerpt(VERSIONS.yes.clause)].sort((a, b) => b.length - a.length)[0];
-const GAP = formatGap(VERSIONS.no.usdM.founders, VERSIONS.yes.usdM.founders, 'usd');
+const GAP = moneyGap(VERSIONS.no.usdM.founders, VERSIONS.yes.usdM.founders);
 
 /** Where the founders end up under one version, as a line on the bar. */
 function mark(id: 'no' | 'yes') {

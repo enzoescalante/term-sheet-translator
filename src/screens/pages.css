@@ -142,8 +142,9 @@
     min-height: 36px;
   }
 
-  /* Just close enough for two lines at 360 px. */
+  /* Just small and close enough for two lines at 360 px. */
   .home h1 {
+    font-size: 1.875rem;
     letter-spacing: -0.025em;
   }
 
@@ -220,6 +221,13 @@
 
   .home-lessons ol {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A small laptop: the headline keeps to one line. */
+@media (min-width: 64em) and (max-width: 74.99em) {
+  .home h1 {
+    font-size: 2.75rem;
   }
 }
 

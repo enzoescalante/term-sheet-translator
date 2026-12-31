@@ -1,7 +1,8 @@
+import { formatGap } from '../deal/format.ts';
 import { HOLDERS, type HolderId, type ShownClause } from '../deal/types.ts';
 import { toHash } from '../route.ts';
 import type { ClauseLabels } from '../ui/ClauseCard.tsx';
-import { ui } from '../words.ts';
+import { fill, ui } from '../words.ts';
 
 /** The product's name at the top of every screen but Home, where it leads. */
 export const NAME = { label: ui['common.siteName'], href: toHash({ screen: 'home' }) };
@@ -21,6 +22,16 @@ export const CLAUSE_LABELS: ClauseLabels = {
   official: `${ui['common.sampleNote']} ${ui['common.officialForm']}`,
   checked: ui['common.checked'],
 };
+
+/**
+ * The distance between two amounts of money. It says "about" where rounding dropped a digit, because
+ * the two amounts as printed can then differ by a little more or less.
+ */
+export function moneyGap(a: number, b: number): string {
+  const gap = formatGap(a, b, 'usd');
+  const tenths = Math.abs(a - b) * 10;
+  return Math.abs(tenths - Math.round(tenths)) < 1e-6 ? gap : fill(ui['common.about'], { gap });
+}
 
 /** A date such as 2026-12-30, written out. */
 export function writeDate(date: string): string {

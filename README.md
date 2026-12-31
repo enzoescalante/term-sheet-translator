@@ -6,7 +6,7 @@ No sign-in, and it works on a phone or a computer. The site's own code sets no c
 
 **[Open the site](https://term-sheet-translator.netlify.app)**
 
-![The home screen. On the left, a contract clause with the phrase "also shares in what remains" highlighted. On the right, a bar shows the founders receiving $5.51M of a $15M sale, $2.1M less than without that phrase.](.github/media/preview.png)
+![The home screen. On the left, a contract clause with the phrase "also shares in what remains" highlighted. On the right, a bar shows the founders receiving $5.51M of a $15M sale, about $2.1M less than without that phrase.](.github/media/preview.png)
 
 ## What a visitor does
 
@@ -32,7 +32,7 @@ The sample clauses were written fresh for this site, not copied. On Dec 30, 2026
 - [NVCA Model Term Sheet](https://nvca.org/document/nvca-model-term-sheet-december-2026-2/), December 2026
 - [NVCA Model Certificate of Incorporation](https://nvca.org/document/certificate-of-incorporation-fall-2026/), November 2026
 
-They are teaching samples, not legal advice. No attorney has reviewed them yet.
+They are teaching samples, not legal advice.
 
 ## What it is not
 

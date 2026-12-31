@@ -177,7 +177,8 @@
 /*
  * From here up the panels are side by side. The panel heights are the room the tallest step needs,
  * and a little more, because browsers draw the same letters at slightly different widths. So the
- * panels and the main button stay put from step to step.
+ * panels and the main button stay put from the answer to the reasons. The question keeps no such
+ * room, because it would push the slider out of the first view of a laptop.
  */
 @media (min-width: 48em) {
   .lesson-1 {
@@ -190,6 +191,10 @@
 
   .lesson-3 {
     --panel: 605px;
+  }
+
+  .lesson.is-asking {
+    --panel: 0px;
   }
 
   .lesson .frame-intro {
@@ -306,5 +311,28 @@
 
   .lesson-3 {
     --panel: 536px;
+  }
+}
+
+/* A laptop window under 800 px: tighter, so the slider is in the first view of 1280 by 720,
+   also where a browser draws the letters a little wider and one more line wraps. */
+@media (min-width: 64em) and (max-height: 49.99em) {
+  .lesson .frame-main,
+  .lesson .frame-lower {
+    gap: 16px;
+  }
+
+  .lesson .frame-top {
+    padding-block: 0;
+  }
+
+  .lesson .frame-main {
+    padding-top: 0;
+  }
+
+  .lesson .frame-panel {
+    gap: 12px;
+    min-height: calc(var(--panel) - 16px);
+    padding-block: 16px;
   }
 }

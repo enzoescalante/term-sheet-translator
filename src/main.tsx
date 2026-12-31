@@ -31,7 +31,7 @@ function arrive(from: Route, to: Route): void {
     document.querySelector('.frame-paper')!.scrollIntoView();
   }
 
-  // The line that says how the guess landed is below that view, so focus goes to the title over the new amount.
+  // The title over the new amount says how the guess landed, so focus goes there.
   const isAnswer = isPhone && to.screen === 'lesson' && to.step === 'reveal';
   const target = document.querySelector<HTMLElement>(isAnswer ? '.frame-money h2' : '[data-arrive]') ?? document.querySelector('h1')!;
   target.tabIndex = -1;

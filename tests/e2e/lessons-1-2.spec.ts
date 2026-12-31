@@ -19,7 +19,7 @@ test('lesson 1 goes from 4% to 10% and works through why', async ({ page }) => {
   await expect(amount(page)).toContainText('10%');
   await expect(page.locator('.tick-label')).toHaveText(['Before: 4%', 'Your guess: 7%']);
   await expect(page.locator('.payout-change')).toHaveText('6 points more');
-  await expect(page.locator('.frame-takeaway')).toContainText('Your guess was 3 points too low.');
+  await expect(page.locator('#app')).toContainText('Your guess was 3 points too low.');
   await expect(page.locator('.frame-takeaway')).toContainText('The phrase "the $8M valuation cap" caused this change.');
 
   await press(page, 'See why');
@@ -41,7 +41,7 @@ test('lesson 2 goes from 70% to 61.25%, then marks 63% if the new investors made
   // The other version waits for the step that explains it.
   await expect(page.locator('.tick-label')).toHaveText(['Before: 70%', 'Your guess: 65%']);
   await expect(page.locator('#app')).not.toContainText('63%');
-  await expect(page.locator('.payout-change')).toHaveText('8.8 points less');
+  await expect(page.locator('.payout-change')).toHaveText('8.75 points less');
   await expect(page.locator('.frame-takeaway')).toContainText('The phrase "and the new option pool" caused this change.');
 
   await press(page, 'See why');

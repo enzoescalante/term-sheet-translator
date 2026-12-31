@@ -71,8 +71,8 @@ test('switching participation shows the loss and lights that clause', async ({ p
   await expect(phrase(page)).toHaveClass('lit');
   await expect(page.locator('.frame-paper').getByText(LAST_CHANGE)).toBeVisible();
   await expect(page.locator('.tick-label')).toHaveText('Lesson deal: $7.66M');
-  await expect(page.locator('.payout-change')).toHaveText('$2.1M less');
-  await expect(summary(page)).toHaveText("The founders receive $2.1M less than with the lesson deal's terms.");
+  await expect(page.locator('.payout-change')).toHaveText('about $2.1M less');
+  await expect(summary(page)).toHaveText("The founders receive about $2.1M less than with the lesson deal's terms.");
 
   await choice(page, 'Non-participating').check();
   await expect(phrase(page)).toHaveText('the greater of its 1x preference or its as-converted share');
@@ -142,9 +142,9 @@ test('the sale price moves the lesson deal too, so participating shows its loss 
 
   await choice(page, 'Participating').check();
   for (const [price, lesson, loss] of [
-    ['10', '$3.44M', '$1.0M'],
-    ['30', '$18.38M', '$3.7M'],
-    ['100', '$61.25M', '$3.7M'],
+    ['10', '$3.44M', 'about $1.0M'],
+    ['30', '$18.38M', 'about $3.7M'],
+    ['100', '$61.25M', 'about $3.7M'],
   ] as const) {
     await slider(page, 'Sale price').fill(price);
     await expect(label).toHaveText(`Lesson deal: ${lesson}`);
@@ -181,7 +181,7 @@ test('the sale price moves by $1M with a tap and by $0.5M with a key', async ({ 
 test('a gain is drawn too, from the lesson deal up', async ({ page }) => {
   await open(page);
   await page.getByRole('checkbox', { name: 'No cap' }).check();
-  await expect(page.locator('.payout-change')).toHaveText('$0.2M more');
+  await expect(page.locator('.payout-change')).toHaveText('about $0.2M more');
   await expect(page.locator('.payout-kept')).toBeVisible();
   await expect(page.locator('.tick-label')).toHaveText('Lesson deal: $7.66M');
 });
@@ -206,7 +206,7 @@ test('says when the cap is too high to matter', async ({ page }) => {
   await rest(page);
   await cap.fill('20');
   await expect(note).toBeVisible();
-  await expect(summary(page)).toHaveText("The founders receive $0.2M more than with the lesson deal's terms.");
+  await expect(summary(page)).toHaveText("The founders receive about $0.2M more than with the lesson deal's terms.");
   await page.getByRole('checkbox', { name: 'No cap' }).check();
   await expect(note).toHaveCount(0);
 });
@@ -265,7 +265,7 @@ test('a screen reader hears one short update for each settled change', async ({ 
   expect(await heard()).toEqual([]);
   await choice(page, 'Participating').check();
   expect(await heard()).toEqual([
-    "At a $15M sale, the founders receive $5.51M. $2.1M less than with the lesson deal's terms.",
+    "At a $15M sale, the founders receive $5.51M. That is about $2.1M less than with the lesson deal's terms.",
   ]);
   await slider(page, 'SAFE valuation cap').focus();
   for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');

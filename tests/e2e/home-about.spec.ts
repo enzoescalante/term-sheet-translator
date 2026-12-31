@@ -30,7 +30,7 @@ async function filled(page: Page, expected: number) {
 test.describe('home', () => {
   test('the headline figure is the one the math gives', async ({ page }) => {
     await open(page);
-    await expect(page.locator('h1')).toHaveText(`One phrase costs these founders $${(without - withPhrase).toFixed(1)}M.`);
+    await expect(page.locator('h1')).toHaveText(`One phrase costs these founders about $${(without - withPhrase).toFixed(1)}M.`);
   });
 
   test('opens on the version that costs the founders, with the loss drawn', async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('home', () => {
     await expect(option(page, 'Participating')).toBeChecked();
     await expect(page.locator('.clause-excerpt mark.lit')).toHaveText('also shares in what remains');
     await expect(amount(page)).toHaveText('$5.51M');
-    await expect(page.locator('.payout-change')).toHaveText('$2.1M less');
+    await expect(page.locator('.payout-change')).toHaveText('about $2.1M less');
     await expect(page.locator('.payout-gap')).toBeVisible();
     await expect(page.locator('.tick-label')).toHaveText('Non-participating: $7.66M');
     await expect(page.locator('.frame-takeaway')).toContainText('then also share in whatever is left');

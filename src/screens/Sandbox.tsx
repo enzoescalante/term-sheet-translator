@@ -10,7 +10,7 @@ import { PayoutBar } from '../ui/PayoutBar.tsx';
 import { TermControls, type TermLabels } from '../ui/TermControls.tsx';
 import { useStacked } from '../ui/useStacked.ts';
 import { activeClause, fill, ui } from '../words.ts';
-import { CLAUSE_LABELS, forCard, HOLDER_NAMES, NAME, REST, SHORT_HOLDER_NAMES } from './shared.ts';
+import { CLAUSE_LABELS, forCard, HOLDER_NAMES, moneyGap, NAME, REST, SHORT_HOLDER_NAMES } from './shared.ts';
 import './sandbox.css';
 
 type Term = keyof DealTerms;
@@ -80,8 +80,7 @@ function compare(terms: DealTerms) {
     return { tick: undefined, short: undefined, sentence: ui['sandbox.result.same'], spoken: ui['sandbox.result.same'] };
   }
   const [a, b] = [lesson.usdM.founders, now.usdM.founders];
-  const rounded = formatGap(a, b, 'usd');
-  const gap = rounded === formatGap(0, 0, 'usd') ? ui['sandbox.little'] : rounded;
+  const gap = formatGap(a, b, 'usd') === formatGap(0, 0, 'usd') ? ui['sandbox.little'] : moneyGap(a, b);
   const less = b < a;
   const short = fill(ui[less ? 'lesson.loss' : 'lesson.gain'], { gap });
   return {

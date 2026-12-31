@@ -27,7 +27,7 @@ test.describe('the payout lesson', () => {
     await expect(page.locator('.clause-excerpt mark')).toHaveText('the greater of its 1x preference or its as-converted share');
     await expect(page.locator('mark.lit')).toHaveCount(0);
     await expect(page.getByText('From the charter, a company document')).toBeVisible();
-    await expect(page.getByText('1x is the amount it paid in')).toBeVisible();
+    await expect(page.getByText('An as-converted share is what an investor would get')).toBeVisible();
     await expect(page.locator('.tick-label')).toHaveCount(0);
     // The answer stays hidden until the visitor asks for it.
     await expect(page.locator('#app')).not.toContainText('5.51');
@@ -39,9 +39,9 @@ test.describe('the payout lesson', () => {
     await expect(amount(page)).toContainText('$5.51M');
     await expect(page.locator('.tick-label')).toHaveText(['Before: $7.66M', 'Your guess: $9.00M']);
     await expect(page.locator('.clause-excerpt mark.lit')).toHaveText('also shares in what remains');
-    await expect(takeaway(page)).toContainText('Your guess was $3.5M too high.');
-    await expect(takeaway(page)).toContainText('The phrase "also shares in what remains" costs these founders $2.1M.');
-    await expect(page.locator('.payout-change')).toHaveText('$2.1M less');
+    await expect(takeaway(page)).toContainText('costs these founders about $2.1M.');
+    await expect(page.locator('#app')).toContainText('Your guess was $3.49M too high.');
+    await expect(page.locator('.payout-change')).toHaveText('about $2.1M less');
     await expect(page.locator('#app')).not.toContainText('2.14');
     await expect(page.locator('.clause-excerpt')).toContainText('Highlighted phrase: also shares in what remains');
     await expect(page.locator('#app')).not.toContainText(/wrong/i);
@@ -51,13 +51,13 @@ test.describe('the payout lesson', () => {
     for (const [value, words] of [
       [5.5, 'You got it'],
       [5.75, 'You got it'],
-      [5.25, 'Your guess was $0.3M too low.'],
-      [0, 'Your guess was $5.5M too low.'],
-      [15, 'Your guess was $9.5M too high.'],
+      [5.25, 'Your guess was $0.26M too low.'],
+      [0, 'Your guess was $5.51M too low.'],
+      [15, 'Your guess was $9.49M too high.'],
     ] as const) {
       await open(page);
       await guess(page, value);
-      await expect(takeaway(page)).toContainText(words);
+      await expect(page.locator('#app')).toContainText(words);
       await page.goto('about:blank');
     }
   });
@@ -66,8 +66,35 @@ test.describe('the payout lesson', () => {
     await open(page);
     await press(page, "I'm not sure, show me");
     await expect(amount(page)).toContainText('$5.51M');
-    await expect(takeaway(page)).toHaveText('The phrase "also shares in what remains" costs these founders $2.1M.');
+    await expect(takeaway(page)).toHaveText('The phrase "also shares in what remains" costs these founders about $2.1M.');
     await expect(page.locator('.tick-label')).toHaveText(['Before: $7.66M']);
+  });
+
+  test('a slider nobody moved is not a guess', async ({ page }) => {
+    for (const id of [1, 2, 3]) {
+      await open(page, 'guess', id);
+      await press(page, 'Check my guess');
+      await expect(page).toHaveURL(/reveal$/);
+      await expect(page.locator('.tick-label')).toHaveText([/^Before: /]);
+      await expect(page.locator('#app')).not.toContainText('Your guess');
+      // Going back and asking for the answer again does not turn it into one.
+      await page.goBack();
+      await press(page, "I'm not sure, show me");
+      await page.goBack();
+      await press(page, 'Check my guess');
+      await expect(page.locator('#app')).not.toContainText('Your guess');
+      await page.goto('about:blank');
+    }
+  });
+
+  test('a slider moved and put back is a guess', async ({ page }) => {
+    await open(page, 'guess', 1);
+    await page.getByRole('button', { name: 'Raise the guess' }).click();
+    await page.getByRole('button', { name: 'Lower the guess' }).click();
+    await expect(slider(page)).toHaveValue('4');
+    await press(page, 'Check my guess');
+    await expect(page.locator('#app')).toContainText('Your guess was 6 points too low.');
+    await expect(page.locator('.tick-label')).toHaveCount(2);
   });
 
   test('explains why, then leads to the sandbox', async ({ page }) => {
@@ -124,10 +151,7 @@ test.describe('the payout lesson', () => {
     await page.keyboard.press('ArrowRight');
     await page.getByRole('button', { name: 'Check my guess', exact: true }).focus();
     await page.keyboard.press('Enter');
-    // On a phone the line about the guess is further down, so focus goes to the title over the new amount.
-    await expect(page.locator(':focus')).toContainText(
-      info.project.name === 'phone' ? 'The money' : 'Your guess was $2.5M too high.',
-    );
+    await expect(page.locator(':focus')).toContainText('Your guess was $2.49M too high.');
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toHaveText('See why');
     await page.keyboard.press('Enter');
@@ -197,6 +221,32 @@ test.describe('the payout lesson', () => {
     }
   });
 
+  test('fits the question in the first view of a laptop, with no empty room above it', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone');
+    test.slow();
+    // Browsers draw the same letters at slightly different widths, so one more line may wrap.
+    for (const [height, spacing] of [[800, '0px'], [800, '0.2px'], [720, '0px'], [720, '0.2px']] as const) {
+      await page.setViewportSize({ width: 1280, height });
+      for (const id of [1, 2, 3]) {
+        await page.goto('about:blank');
+        await open(page, 'guess', id);
+        await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
+        await expect(slider(page), `lesson ${id} at ${height}`).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.main-button'), `lesson ${id} at ${height}`).toBeInViewport({ ratio: 1 });
+        // The words fit. A little of the tap area below them may not.
+        await expect(page.getByRole('button', { name: "I'm not sure, show me" })).toBeInViewport({ ratio: 0.75 });
+        // The panels are as tall as the fuller of the two, and no taller.
+        const spare = await page.locator('.frame-panel').evaluateAll((all) =>
+          all.map((el) => {
+            const inside = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom);
+            return inside - Math.max(...[...el.children].map((child) => child.getBoundingClientRect().bottom));
+          }),
+        );
+        expect(Math.min(...spare), `lesson ${id} at ${height}: ${spare}`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
   test('keeps the main button in one place on wider windows', async ({ page }, info) => {
     test.skip(info.project.name === 'phone');
     for (const size of [
@@ -208,7 +258,8 @@ test.describe('the payout lesson', () => {
       await page.setViewportSize(size);
       for (const id of [1, 2, 3]) {
         const tops: number[] = [];
-        for (const step of ['guess', 'reveal', 'why']) {
+        // The question has no room kept for the steps after it, so its button may sit higher.
+        for (const step of ['reveal', 'why']) {
           await open(page, step, id);
           const box = await page.locator('.main-button').boundingBox();
           expect(box!.y + box!.height, `${step} at ${size.width}`).toBeLessThanOrEqual(size.height);
@@ -228,7 +279,7 @@ test('keeps the main button in one place when letters are drawn a little wider o
     for (const id of [1, 2, 3]) {
       for (const spacing of ['-0.2px', '0.2px']) {
         const tops: number[] = [];
-        for (const step of ['guess', 'reveal', 'why']) {
+        for (const step of ['reveal', 'why']) {
           await open(page, step, id);
           await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
           tops.push((await page.locator('.main-button').boundingBox())!.y);
@@ -293,7 +344,7 @@ test('lessons 1 and 2 show ownership and lead on', async ({ page }) => {
   await expect(amount(page)).toContainText('4%');
   await guess(page, 10);
   await expect(amount(page)).toContainText('10%');
-  await expect(takeaway(page)).toContainText('You got it');
+  await expect(page.locator('#app')).toContainText('You got it');
   await press(page, 'See why');
   await press(page, 'Next: the option pool');
   await expect(page).toHaveURL(/lesson\/2\/guess$/);
@@ -303,15 +354,15 @@ test('lessons 1 and 2 show ownership and lead on', async ({ page }) => {
   await expect(amount(page)).toContainText('70%');
   await guess(page, 65);
   await expect(amount(page)).toContainText('61.25%');
-  await expect(takeaway(page)).toContainText('Your guess was 3.8 points too high.');
-  await expect(page.locator('.payout-change')).toHaveText('8.8 points less');
+  await expect(page.locator('#app')).toContainText('Your guess was 3.75 points too high.');
+  await expect(page.locator('.payout-change')).toHaveText('8.75 points less');
   await expect(page.locator('.tick-label')).toHaveText(['Before: 70%', 'Your guess: 65%']);
 });
 
 const REVEALED = {
   1: 'SAFE investor 10% of the company, 6 points more',
-  2: 'Founders 61.25% of the company, 8.8 points less',
-  3: 'Founders $5.51M of $15M, $2.1M less',
+  2: 'Founders 61.25% of the company, 8.75 points less',
+  3: 'Founders $5.51M of $15M, about $2.1M less',
 } as const;
 
 for (const id of [1, 2, 3] as const) {
@@ -545,6 +596,48 @@ test('the two panels are equally tall wherever they sit side by side', async ({ 
       expect(a!.top, hash).toBe(b!.top);
       expect(a!.height, `${hash} at ${width}`).toBeCloseTo(b!.height, 0);
     }
+  }
+});
+
+test('reading the full clause or the word list leaves the money in view, with no empty card', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [hash, list] of [
+    ['#/', '.clause summary'],
+    ['#/lesson/1/reveal', '.clause summary'],
+    ['#/lesson/3/guess', '.clause summary'],
+    ['#/lesson/3/reveal', '.lesson-words summary'],
+  ] as const) {
+    await page.goto('about:blank');
+    await page.goto(`/${hash}`);
+    await page.evaluate(() => document.fonts.ready);
+    const height = () => page.locator('.frame-money').evaluate((el) => el.getBoundingClientRect().height);
+    const before = await height();
+    await page.locator(list).click();
+    await expect(page.locator('details[open]')).toHaveCount(1);
+    expect(await height(), hash).toBeLessThanOrEqual(before);
+    // Down to the end of the contract, the amount it causes stays beside it.
+    await page.locator('.frame-paper').evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom - innerHeight));
+    await expect(page.locator('.payout-amount'), hash).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.payout-list'), hash).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('on a phone the line about the guess is over the new amount, in the first view', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  for (const id of [1, 2, 3]) {
+    await open(page, 'guess', id);
+    await page.getByRole('button', { name: 'Raise the guess' }).click();
+    await press(page, 'Check my guess');
+    const line = page.getByText(/^Your guess was .* too (high|low)\.$/);
+    await expect(line).toHaveCount(1);
+    const { bottom } = await line.evaluate((el) => el.getBoundingClientRect());
+    const amountTop = await page.locator('.payout-amount').evaluate((el) => el.getBoundingClientRect().top);
+    expect(bottom, `lesson ${id}`).toBeLessThanOrEqual(amountTop);
+    // With room for the browser's own bars, down to the bar that shows the change.
+    const track = await page.locator('.payout-track').evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(track, `lesson ${id}`).toBeLessThanOrEqual(640);
+    await page.goto('about:blank');
   }
 });
 
