@@ -35,8 +35,11 @@ export function formatPct(n: number): string {
   return `${Number(n.toFixed(2))}%`;
 }
 
+/** Money goes to $0.1M. Points keep the two decimals that the percentages have, so the three add up. */
 export function formatGap(a: number, b: number, unit: 'usd' | 'pct'): string {
-  // The nudge rounds a half up when the math lands just below it, such as 3.7499999999999.
-  const gap = (Math.abs(a - b) + 1e-9).toFixed(1);
-  return unit === 'usd' ? `$${gap}M` : `${gap} points`;
+  const gap = Math.abs(a - b);
+  // The nudge rounds a half up when the math lands just below it.
+  if (unit === 'usd') return `$${(gap + 1e-9).toFixed(1)}M`;
+  const points = Number(gap.toFixed(2));
+  return `${points} ${points === 1 ? 'point' : 'points'}`;
 }

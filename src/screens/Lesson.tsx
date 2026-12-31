@@ -12,12 +12,13 @@ import { PayoutBar } from '../ui/PayoutBar.tsx';
 import { useStacked } from '../ui/useStacked.ts';
 import { activeClause, definitions, fill, lessons, ui } from '../words.ts';
 import { lessonDeals, worked, type LessonDeal } from './lessonDeals.ts';
-import { CLAUSE_LABELS, forCard, HOLDER_NAMES, NAME, REST, SHORT_HOLDER_NAMES } from './shared.ts';
+import { CLAUSE_LABELS, forCard, HOLDER_NAMES, moneyGap, NAME, REST, SHORT_HOLDER_NAMES } from './shared.ts';
 import './lesson.css';
 
 /** Where the slider is, and the guess the visitor asked to check, if any. */
 export interface Guess {
-  slider: number;
+  /** Null until the visitor moves it. Where it starts is not a guess. */
+  slider: number | null;
   made: number | null;
 }
 
@@ -39,16 +40,19 @@ function results(terms: DealTerms, unit: LessonDeal['unit']): { values: PerHolde
   return { values: pct, text: formatShares(pct) };
 }
 
-/** The distance between two results, such as "$2.1M" or "3 points". */
+/** The distance between two results, such as "about $2.1M" or "3 points". */
 function gapText(a: number, b: number, unit: LessonDeal['unit']): string {
-  return formatGap(a, b, unit).replace('.0 ', ' ');
+  return unit === 'usd' ? moneyGap(a, b) : formatGap(a, b, unit);
 }
+
+const money2 = (n: number) => `$${n.toFixed(2)}M`;
 
 /** A guess within one step of the answer counts as right. */
 function howClose(guess: number, answer: number, deal: LessonDeal): string {
   if (Math.abs(guess - answer) <= deal.guess.step + 1e-9) return ui['lesson.result.right'];
   return fill(ui[guess > answer ? 'lesson.result.tooHigh' : 'lesson.result.tooLow'], {
-    offBy: gapText(guess, answer, deal.unit),
+    // To the cent of the amounts on the bar, so the guess, the answer and this line add up.
+    offBy: deal.unit === 'usd' ? money2(Math.abs(guess - answer)) : formatGap(guess, answer, deal.unit),
   });
 }
 
@@ -84,7 +88,8 @@ export function Lesson({ id, step, guess, onGuess }: LessonProps) {
   const shown = asking ? known : changed;
   const clause = activeClause(asking ? deal.known : deal.changed, deal.changedKey)!;
   const replaced = asking ? undefined : activeClause(deal.known, deal.changedKey)!.cause;
-  const slider = guess?.slider ?? deal.guess.start;
+  const moved = guess?.slider ?? null;
+  const slider = moved ?? deal.guess.start;
   const made = guess?.made ?? null;
 
   const values = {
@@ -94,18 +99,18 @@ export function Lesson({ id, step, guess, onGuess }: LessonProps) {
     gap: gapText(known.values[asks], changed.values[asks], unit),
     phrase: clause.cause,
   };
-  const print = (n: number) => (unit === 'usd' ? `$${n.toFixed(2)}M` : formatPct(n));
+  const print = (n: number) => (unit === 'usd' ? money2(n) : formatPct(n));
   const tick = (label: string, value: number, text: string) => ({ value, label: `${label}: ${text}` });
   // Held back until the step whose words explain it.
   const also = step === 'why' && deal.alsoShow ? results(deal.alsoShow, unit) : undefined;
 
   function show(next: number | null) {
-    onGuess({ slider, made: next });
+    onGuess({ slider: moved, made: next });
     go({ screen: 'lesson', id, step: 'reveal' });
   }
 
   const main = {
-    guess: { label: ui['lesson.checkGuess'], onClick: () => show(slider) },
+    guess: { label: ui['lesson.checkGuess'], onClick: () => show(moved) },
     reveal: { label: ui['lesson.seeWhy'], onClick: () => go({ screen: 'lesson', id, step: 'why' }) },
     why: {
       label: words.next,
@@ -113,13 +118,16 @@ export function Lesson({ id, step, guess, onGuess }: LessonProps) {
     },
   }[step];
 
+  const landed = step === 'reveal' && made !== null ? howClose(made, changed.values[asks], deal) : undefined;
+  const shownClause = forCard(clause);
+
   const paper = (
     <>
       {/* The new keys close both lists, which would push the money out of view on a phone. */}
       <LessonWords key={`words ${asking}`} words={words.words} />
       <ClauseCard
         key={`clause ${asking}`}
-        clause={forCard(clause)}
+        clause={{ ...shownClause, document: words.document ?? shownClause.document }}
         lit={!asking}
         labels={CLAUSE_LABELS}
         replaced={replaced}
@@ -136,7 +144,7 @@ export function Lesson({ id, step, guess, onGuess }: LessonProps) {
           </ol>
         </div>
       ) : (
-        <p class={asking ? 'lesson-plain' : 'lesson-plain is-read'}>{clause.plain}</p>
+        <p class={asking ? 'lesson-plain' : 'lesson-plain is-read'}>{words.plain ?? clause.plain}</p>
       )}
     </>
   );
@@ -237,19 +245,20 @@ export function Lesson({ id, step, guess, onGuess }: LessonProps) {
   }
 
   return (
-    <div class={`lesson lesson-${id}`}>
+    <div class={`lesson lesson-${id}${asking ? ' is-asking' : ''}`}>
       <Frame
         {...shared}
         paperLabel={ui['common.contract']}
         paper={paper}
-        moneyLabel={ui['common.money']}
+        // On a phone the line under the panels is out of view, so how the guess landed leads the new amount.
+        moneyLabel={(stacked && landed) || ui['common.money']}
         money={money}
         controls={asking && question}
         second={asking && notSure}
         takeaway={
           step === 'reveal' && (
             <span class="lesson-result" data-arrive>
-              {made !== null && <span>{howClose(made, changed.values[asks], deal)}</span>}{' '}
+              {landed && !stacked && <span>{landed}</span>}{' '}
               <span>{fill(ui[unit === 'usd' ? 'lesson.result.cost' : 'lesson.result.ownership'], values)}</span>
             </span>
           )

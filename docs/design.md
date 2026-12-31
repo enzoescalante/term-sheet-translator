@@ -17,7 +17,7 @@ This note describes how the site works and the rules behind it.
 - **Sandbox** lets the visitor change the terms and the sale price. It is open from the start.
 - **About** lists what the math assumes and leaves out, the official forms, and the licenses.
 
-Each lesson has three steps: guess, reveal, and why. There is no score. The guess is marked on the bar beside the answer. The browser's Back button returns to the step before.
+Each lesson has three steps: guess, reveal, and why. There is no score. The guess is marked on the bar beside the answer. A slider that nobody moved is not counted as a guess. The browser's Back button returns to the step before.
 
 A progress line such as "Lesson 2 of 3" and a "Skip to sandbox" link stay at the top of each lesson.
 

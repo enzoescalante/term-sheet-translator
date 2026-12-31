@@ -149,13 +149,15 @@ describe('formatting', () => {
     [5.5, 7.6, 'usd', '$2.1M'],
     [70, 61.2, 'pct', '8.8 points'],
     [61.2, 70, 'pct', '8.8 points'],
-    [10, 9, 'pct', '1.0 points'],
+    [10, 9, 'pct', '1 point'],
+    [10, 4, 'pct', '6 points'],
+    [70, 61.25, 'pct', '8.75 points'],
   ])('formatGap %s %s %s', (a, b, unit, shown) => expect(formatGap(a, b, unit)).toBe(shown));
 
-  test('formatGap rounds a half up, even when the math lands just below it', () => {
+  test('formatGap keeps the digits that the two printed percentages have', () => {
     const { founders } = ownership(deal()).pct;
     expect(founders).toBeCloseTo(61.25, 9);
-    expect(formatGap(65, founders, 'pct')).toBe('3.8 points');
-    expect(formatGap(70, founders, 'pct')).toBe('8.8 points');
+    expect(formatGap(65, founders, 'pct')).toBe('3.75 points');
+    expect(formatGap(70, founders, 'pct')).toBe('8.75 points');
   });
 });

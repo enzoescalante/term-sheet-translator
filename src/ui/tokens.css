@@ -1017,6 +1017,13 @@ input[type='checkbox'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Reading on in the contract leaves the money as tall as it was, and in view beside its cause. */
+  .frame-panels:has(> .frame-paper details[open]) > .frame-money {
+    position: sticky;
+    top: 8px;
+    align-self: start;
+  }
+
   /* A steady height keeps the main button in the same place from step to step. */
   .frame-panel {
     min-height: 544px;
