@@ -26,6 +26,8 @@ export interface FrameProps {
    */
   pinned?: ComponentChildren;
   controls?: ComponentChildren;
+  /** Puts the controls over the panels, in the page itself, so reading and Tab follow what is seen. */
+  controlsFirst?: boolean;
   /** One line, to the left of the main button. */
   takeaway?: ComponentChildren;
   /** `quiet` outlines the button, for a step back such as a reset. */
@@ -83,6 +85,50 @@ export function Frame(props: FrameProps) {
   const { name, progress, skip, heading, intro, lead, paper, money, pinned, controls, takeaway, main, second } = props;
   const pin = usePinned(Boolean(pinned));
 
+  // With keys, because the two trade places when a tablet is turned, and focus has to stay where it is.
+  const panels = (paper || money) && (
+      <div class="frame-panels" key="panels">
+        {paper && (
+          <section class="frame-panel frame-paper">
+            <h2>{props.paperLabel}</h2>
+            {paper}
+          </section>
+        )}
+        {money && (
+          <section class="frame-panel frame-money" ref={pin.money}>
+            <h2>{props.moneyLabel}</h2>
+            {money}
+          </section>
+        )}
+      </div>
+    );
+  const lower = (
+    <div class="frame-lower" key="lower">
+      {controls && (
+        <div class="frame-controls" ref={pin.controls}>
+          {pinned && (
+            <div class={pin.shown ? 'frame-pinned is-shown' : 'frame-pinned'} ref={pin.bar} aria-hidden="true">
+              {pinned}
+            </div>
+          )}
+          {controls}
+        </div>
+      )}
+      {props.children && <div class="frame-body">{props.children}</div>}
+      {(takeaway || main) && (
+        <div class="frame-action">
+          {takeaway && <p class="frame-takeaway">{takeaway}</p>}
+          {main && (
+            <button type="button" class={main.quiet ? 'main-button is-quiet' : 'main-button'} onClick={main.onClick}>
+              {main.label}
+            </button>
+          )}
+        </div>
+      )}
+      {second && <div class="frame-second">{second}</div>}
+    </div>
+  );
+
   return (
     <div class="frame">
       <header class="frame-top">
@@ -109,46 +155,7 @@ export function Frame(props: FrameProps) {
           )}
           {lead}
         </div>
-        {(paper || money) && (
-          <div class="frame-panels">
-            {paper && (
-              <section class="frame-panel frame-paper">
-                <h2>{props.paperLabel}</h2>
-                {paper}
-              </section>
-            )}
-            {money && (
-              <section class="frame-panel frame-money" ref={pin.money}>
-                <h2>{props.moneyLabel}</h2>
-                {money}
-              </section>
-            )}
-          </div>
-        )}
-        <div class="frame-lower">
-          {controls && (
-            <div class="frame-controls" ref={pin.controls}>
-              {pinned && (
-                <div class={pin.shown ? 'frame-pinned is-shown' : 'frame-pinned'} ref={pin.bar} aria-hidden="true">
-                  {pinned}
-                </div>
-              )}
-              {controls}
-            </div>
-          )}
-          {props.children && <div class="frame-body">{props.children}</div>}
-          {(takeaway || main) && (
-            <div class="frame-action">
-              {takeaway && <p class="frame-takeaway">{takeaway}</p>}
-              {main && (
-                <button type="button" class={main.quiet ? 'main-button is-quiet' : 'main-button'} onClick={main.onClick}>
-                  {main.label}
-                </button>
-              )}
-            </div>
-          )}
-          {second && <div class="frame-second">{second}</div>}
-        </div>
+        {props.controlsFirst ? [lower, panels] : [panels, lower]}
       </main>
       <footer class="frame-footer">{props.footer}</footer>
     </div>

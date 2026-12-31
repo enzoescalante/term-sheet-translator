@@ -8,7 +8,7 @@ import { ClauseCard } from '../ui/ClauseCard.tsx';
 import { Frame } from '../ui/Frame.tsx';
 import { PayoutBar } from '../ui/PayoutBar.tsx';
 import { TermControls, type TermLabels } from '../ui/TermControls.tsx';
-import { useStacked } from '../ui/useStacked.ts';
+import { useStacked, useWide } from '../ui/useStacked.ts';
 import { activeClause, fill, ui } from '../words.ts';
 import { CLAUSE_LABELS, forCard, HOLDER_NAMES, moneyGap, NAME, REST, SHORT_HOLDER_NAMES } from './shared.ts';
 import './sandbox.css';
@@ -121,6 +121,7 @@ export function Sandbox() {
   const [changes, setChanges] = useState(0);
   const steady = useSteadyControl();
   const isPhone = useStacked();
+  const isWide = useWide();
   const saidAside = useRef<string | undefined>(undefined);
 
   const { usdM, text, founderZeroReason } = results(terms);
@@ -181,7 +182,11 @@ export function Sandbox() {
   } as const;
   const contract = (
     <>
-      {lit && <p class="sandbox-last">{ui['sandbox.phrase']}</p>}
+      {isWide ? (
+        <p class="sandbox-about">{lastUsed === 'salePriceM' ? notes.salePriceM : lit && ui['sandbox.phrase']}</p>
+      ) : (
+        lit && <p class="sandbox-last">{ui['sandbox.phrase']}</p>
+      )}
       <ClauseCard clause={forCard(clause)} lit={lit} labels={CLAUSE_LABELS} />
       <p class="sandbox-plain">{clause.plain}</p>
       <p>{clause.effect}</p>
@@ -253,12 +258,14 @@ export function Sandbox() {
             {zeroReason && <p>{zeroReason}</p>}
           </div>
         }
+        controlsFirst={isWide}
         controls={
           <>
             <h2 class="sandbox-terms">{ui['sandbox.terms']}</h2>
             <TermControls
               terms={terms}
-              notes={notes}
+              // On a wide window that note is in the contract panel, so it does not push the cap down.
+              notes={isWide ? { ...notes, salePriceM: undefined } : notes}
               poolChoiceOff={noPool}
               quietNotes
               labels={LABELS}

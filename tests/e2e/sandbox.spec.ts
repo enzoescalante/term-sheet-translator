@@ -42,7 +42,7 @@ const uses: [name: string, control: (page: Page) => Locator, use: (control: Loca
   ['no cap', (page) => page.getByRole('checkbox', { name: 'No cap' }), (control) => control.check()],
   ['pool', (page) => slider(page, 'New option pool'), (control) => control.fill('15')],
   ['who makes room', (page) => choice(page, 'Everyone'), (control) => control.check()],
-  ['preference', (page) => choice(page, '2x, double their money'), (control) => control.check()],
+  ['preference', (page) => choice(page, '2x, double'), (control) => control.check()],
   ['participation', (page) => choice(page, 'Participating'), (control) => control.check()],
 ];
 
@@ -95,7 +95,7 @@ test('always shows the clause in force for the term changed last', async ({ page
   await expect(page.locator('.clause-excerpt')).toContainText(/That count .*does not include the new option pool, which/);
   await slider(page, 'New option pool').fill('0');
   await expect(phrase(page)).toHaveText('No new option pool is created');
-  await choice(page, '2x, double their money').check();
+  await choice(page, '2x, double').check();
   await expect(phrase(page)).toHaveText('equal to 2x the money paid for its shares');
   await page.getByRole('checkbox', { name: 'No cap' }).uncheck();
   await expect(phrase(page)).toHaveText('the $8M valuation cap');
@@ -103,12 +103,14 @@ test('always shows the clause in force for the term changed last', async ({ page
 
 test('the sale price keeps the last clause and says it is not a term', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.frame-controls').getByText(PRICE_NOTE)).toHaveCount(0);
-  await choice(page, '2x, double their money').check();
+  await expect(page.getByText(PRICE_NOTE)).toHaveCount(0);
+  await choice(page, '2x, double').check();
   await slider(page, 'Sale price').fill('20');
   await expect(money(page).getByText('Who gets the $20M', { exact: true })).toBeVisible();
   await expect(phrase(page)).toHaveText('equal to 2x the money paid for its shares');
-  await expect(page.locator('.frame-controls').getByText(PRICE_NOTE)).toBeVisible();
+  // Beside the contract on a wide window, and under the control elsewhere.
+  await expect(page.getByText(PRICE_NOTE)).toHaveCount(1);
+  await expect(page.getByText(PRICE_NOTE)).toBeVisible();
   await expect(money(page).locator('.payout-of')).toHaveText('of $20M');
 });
 
@@ -238,7 +240,7 @@ test('Reset restores the lesson deal and clears the comparison', async ({ page }
   await page.getByRole('checkbox', { name: 'No cap' }).check();
   await slider(page, 'New option pool').fill('4');
   await choice(page, 'Everyone').check();
-  await choice(page, '2x, double their money').check();
+  await choice(page, '2x, double').check();
   await choice(page, 'Participating').check();
   await expect(page.locator('.tick-label')).toHaveCount(1);
   await button(page, 'Reset to the lesson deal').click();
@@ -248,14 +250,14 @@ test('Reset restores the lesson deal and clears the comparison', async ({ page }
   await expect(slider(page, 'SAFE valuation cap')).toHaveValue('8');
   await expect(page.getByRole('checkbox', { name: 'No cap' })).not.toBeChecked();
   await expect(slider(page, 'New option pool')).toHaveValue('10');
-  for (const name of ['Existing holders', '1x, their money back', 'Non-participating']) {
+  for (const name of ['Existing holders', '1x, money back', 'Non-participating']) {
     await expect(choice(page, name)).toBeChecked();
   }
   await expect(phrase(page)).toHaveText('the greater of its 1x preference or its as-converted share');
   await expect(page.locator('.tick-label')).toHaveCount(0);
   await expect(page.locator('mark.lit')).toHaveCount(0);
   await expectStart(page);
-  await expect(page.locator('.frame-controls').getByText(PRICE_NOTE)).toHaveCount(0);
+  await expect(page.getByText(PRICE_NOTE)).toHaveCount(0);
 });
 
 test('a screen reader hears one short update for each settled change', async ({ page }) => {
@@ -330,12 +332,78 @@ test('a phone leads with the money and the terms, read and tabbed in the order s
   for (let i = 1; i < tops.length; i++) expect(tops[i]!, `stop ${i}`).toBeGreaterThan(tops[i - 1]! - 1);
 });
 
-test('wider windows keep the contract first', async ({ page }, info) => {
+test('a tablet keeps the contract first, and a wide window leads with the terms, read in the order seen', async ({ page }, info) => {
   test.skip(info.project.name === 'phone');
   await open(page);
-  for (const width of [1440, 768]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect((await parts(page)).map(({ name }) => name)).toEqual(['title', 'contract', 'money', 'ownership', 'terms', 'reset']);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const order = () => parts(page).then((all) => all.map(({ name }) => name));
+  await expect.poll(order).toEqual(['title', 'contract', 'money', 'ownership', 'terms', 'reset']);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(order).toEqual(['title', 'terms', 'reset', 'contract', 'money', 'ownership']);
+});
+
+for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900]] as const) {
+  test(`at ${width} by ${height} every term is in the first view, over two equal halves`, async ({ page }, info) => {
+    test.skip(info.project.name === 'phone');
+    await page.setViewportSize({ width, height });
+    // Browsers draw the same letters at slightly different widths, so one more line may wrap.
+    for (const spacing of ['0px', '0.2px']) {
+      await page.goto('about:blank');
+      await open(page);
+      await page.addStyleTag({ content: `* { letter-spacing: ${spacing} }` });
+      // Nothing has to be scrolled to reach a control, or to see what it does.
+      for (const [name, find] of uses) await expect(find(page), `${name} at ${spacing}`).toBeInViewport({ ratio: 1 });
+      await expect(button(page, 'Reset to the lesson deal')).toBeInViewport({ ratio: 1 });
+      await choice(page, 'Participating').check();
+      await expect(phrase(page)).toBeInViewport({ ratio: 1 });
+      await expect(amount(page)).toBeInViewport({ ratio: 1 });
+      await expect(money(page).locator('.payout-list')).toBeInViewport({ ratio: 1 });
+
+      const { terms, paper, cash } = await page.evaluate(() => {
+        const box = (part: string) => {
+          const { left, right, top, bottom, width: wide } = document.querySelector(part)!.getBoundingClientRect();
+          return { left, right, top, bottom, wide };
+        };
+        return { terms: box('.terms'), paper: box('.frame-paper'), cash: box('.frame-money') };
+      });
+      // The terms run the full width, and the two panels split it evenly.
+      expect(terms.left).toBeCloseTo(paper.left, 0);
+      expect(terms.right).toBeCloseTo(cash.right, 0);
+      expect(paper.wide).toBeCloseTo(cash.wide, 0);
+      expect(paper.top).toBeCloseTo(cash.top, 0);
+      expect(paper.bottom).toBeCloseTo(cash.bottom, 0);
+      expect(paper.top).toBeGreaterThan(terms.bottom);
+      // Two choices share a row, and no two controls touch.
+      const [a, b] = await page.locator('.choices').last().locator('.choice').evaluateAll((all) => all.map((el) => el.getBoundingClientRect()));
+      expect(a!.top).toBe(b!.top);
+      const resetTop = (await button(page, 'Reset to the lesson deal').boundingBox())!.y;
+      expect(resetTop).toBeGreaterThanOrEqual(a!.bottom + 8);
+    }
+  });
+}
+
+test('at 1440 by 900 the whole sandbox fits, so nothing scrolls', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  await open(page);
+  await choice(page, 'Participating').check();
+  for (const part of ['.sandbox-owns', '.frame-paper', '.frame-money']) {
+    const bottom = await page.locator(part).evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(bottom, part).toBeLessThanOrEqual(900);
+  }
+});
+
+test('the terms never move when a term is changed', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone');
+  for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
+    await page.goto('about:blank');
+    await page.setViewportSize(size);
+    await open(page);
+    const tops = () => page.locator('.field, .main-button').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+    const before = await tops();
+    for (const [name, find, use] of uses) {
+      await use(find(page));
+      expect(await tops(), `${name} at ${size.width}`).toEqual(before);
+    }
   }
 });
 
@@ -347,6 +415,11 @@ test('turning the device keeps the terms and the focus', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(amount(page)).toHaveText('$5.51M');
   await expect(choice(page, 'Participating')).toBeFocused();
+  // A tablet turned on its side moves the terms over the panels.
+  for (const size of [{ width: 1024, height: 768 }, { width: 768, height: 1024 }]) {
+    await page.setViewportSize(size);
+    await expect(choice(page, 'Participating')).toBeFocused();
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.frame-paper')).toHaveCount(1);
   await expect(amount(page)).toHaveText('$5.51M');
