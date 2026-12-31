@@ -1,12 +1,10 @@
-# Commits do not build the site. Press the site's build hook to publish. A pull request gets
-# its own test copy.
+# Every change to main goes live. A pull request gets its own test copy.
 #
 # The live build first runs "npm run check:release", which stops if the site is not ready.
 # TRYOUT_SITE=true skips that check and keeps search engines away.
 [build]
   command = 'if [ "$CONTEXT" = "production" ] && [ "$TRYOUT_SITE" != "true" ]; then npm run check:release; fi && npm run build && if [ "$TRYOUT_SITE" = "true" ]; then printf "/*\n  X-Robots-Tag: noindex, nofollow\n" > dist/_headers; fi'
   publish = "dist"
-  ignore = 'test "$CONTEXT" != "deploy-preview"'
 
 [build.environment]
   NODE_VERSION = "22"
