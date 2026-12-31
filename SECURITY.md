@@ -14,7 +14,7 @@ Only the maintainers can read the report. Please leave out anything about a real
 
 ## What this covers
 
-- The live site, once the [README](README.md) links to it
+- The live site linked from the [README](README.md)
 - The newest version of the code in this repository
 
 Copies run by other people are not covered.
